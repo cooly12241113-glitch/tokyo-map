@@ -105,6 +105,7 @@ h1{margin:0;font-size:24px;line-height:1.15;letter-spacing:-.02em}
 #rows{overflow-y:auto;flex:1;padding:6px}
 .row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:44px;padding:4px 10px 4px 8px;border:0;background:none;text-align:left;border-radius:4px}
 .row:hover{background:var(--soft)}
+a.row{color:inherit;text-decoration:none}
 .row[aria-pressed=true]{background:var(--ink);color:var(--pn)}
 .row span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500}
 .sym{display:grid;place-items:center;width:32px;height:28px;border:3px solid var(--c);border-radius:5px;background:#fff;color:#16202a;font-size:13px;font-weight:700;line-height:1;white-space:nowrap}
@@ -334,6 +335,11 @@ body:has(#card.full:not(.min)) #nav,body:has(#card.full:not(.min)) #set{display:
 #cg{scroll-snap-type:x proximity;scroll-padding-left:40px}
 #cg .chd{scroll-snap-align:start}
 #toast{top:calc(var(--lt,80px) + 4px)}
+#list.cbv #rows{flex-direction:column;overflow-x:hidden;overflow-y:auto;max-height:52vh;max-height:52dvh;-webkit-overflow-scrolling:touch}
+#list.cbv #rows>p{align-self:stretch;margin:2px 6px;white-space:normal}
+#list.cbv .row{width:100%;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;border-radius:18px;white-space:normal}
+#list.cbv .row .n small{display:block}
+body:has(#list.cbv:not(.min)) :is(#card #body,#card #acts,#nav){display:none}
 }
 @media(max-width:600px){
 #body{max-height:30vh;max-height:30dvh}
@@ -372,7 +378,7 @@ body:has(#card.full:not(.min)) #nav,body:has(#card.full:not(.min)) #set{display:
   <div id="tabs" role="group" aria-label="분류"></div>
   <div id="rows"></div>
   <details id="cred"><summary>자료와 정확도</summary>
-    <p>고도: 일본 국토지리원 표고 타일. 건물·도로·철도: © OpenStreetMap 기여자(ODbL). 번지 위치: 국토교통성 위치참조정보. 랜드마크는 블렌더로 직접 모델링.</p>
+    <p>고도: 일본 국토지리원 표고 타일. 건물·도로·철도: © OpenStreetMap 기여자(ODbL). 체인 지점 찾기: OpenStreetMap과 Overture Maps Foundation(CDLA·Apache 2.0, Copyright 2024 Foursquare Labs, Inc.). 번지 위치: 국토교통성 위치참조정보. 랜드마크는 블렌더로 직접 모델링.</p>
     <p>전철 시간표: Mini Tokyo 3D(MIT, 2026년 11월 개정분까지). 버스: 도쿄도 교통국 도영버스 GTFS(CC BY 4.0, 공공교통오픈데이터협의회). 다른 회사 버스와 따로 요금을 내는 특급은 넣지 않았습니다. 환승과 역 안에서 걷는 시간은 어림값이고, 사고나 공사로 바뀐 운행은 모릅니다.</p>
     <p>요금: JR동일본(2026년 3월 개정), 도쿄메트로, 도에이는 거리별 IC 요금표로 계산했고 다른 회사가 끼면 ‘약’을 붙였습니다. 택시는 2026년 4월 개정된 도쿄 23구 요금과 낮 교통량으로 어림했습니다.</p>
     <p>여행지 정보는 피클이 정리한 목록(2026년 12월 4일)에 인기 있는 곳을 더 찾아 보탠 것입니다(12월 5일 조회). 영업시간과 요금은 가기 전에 다시 확인하세요.</p>
