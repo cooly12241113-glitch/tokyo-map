@@ -406,7 +406,7 @@ body:has(#list.cbv:not(.min)) :is(#card #body,#card #acts,#nav){display:none}
   <div id="rows"></div>
   <details id="cred"><summary>자료와 정확도</summary>
     <p>고도: 일본 국토지리원 표고 타일. 건물·도로·철도: © OpenStreetMap 기여자(ODbL). 체인 지점 찾기: OpenStreetMap과 Overture Maps Foundation(CDLA·Apache 2.0, Copyright 2024 Foursquare Labs, Inc.). 번지 위치: 국토교통성 위치참조정보. 랜드마크는 블렌더로 직접 모델링.</p>
-    <p>간판과 건물 정보: Overture Maps Foundation 2026년 12월판(가게: Meta·Microsoft 등 CDLA-Permissive 2.0, Foursquare Apache 2.0, AllThePlaces CC0), 건물 이름과 층수는 © OpenStreetMap 기여자(ODbL). 간판 모양과 색은 직접 그린 것으로 실제 간판과 다릅니다. 한글 이름은 일본어 읽기에서 자동으로 옮겨 틀릴 수 있고, 가게 위치는 건물 하나쯤 어긋날 수 있습니다.</p>
+    <p>간판과 건물 정보: Overture Maps Foundation 2026년 12월판(가게: Meta·Microsoft 등 CDLA-Permissive 2.0, Foursquare Apache 2.0, AllThePlaces CC0), 건물 이름과 층수는 © OpenStreetMap 기여자(ODbL). 시부야·게야키자카의 가로등, 나무, 전봇대, 사람, 차는 분위기를 위한 것으로 실제 위치가 아닌 것이 많습니다. 간판 모양과 색은 직접 그린 것으로 실제 간판과 다릅니다. 한글 이름은 일본어 읽기에서 자동으로 옮겨 틀릴 수 있고, 가게 위치는 건물 하나쯤 어긋날 수 있습니다.</p>
     <p>전철 시간표: Mini Tokyo 3D(MIT, 2026년 11월 개정분까지). 버스: 도쿄도 교통국 도영버스 GTFS(CC BY 4.0, 공공교통오픈데이터협의회). 다른 회사 버스와 따로 요금을 내는 특급은 넣지 않았습니다. 환승과 역 안에서 걷는 시간은 어림값이고, 사고나 공사로 바뀐 운행은 모릅니다.</p>
     <p>요금: JR동일본(2026년 3월 개정), 도쿄메트로, 도에이는 거리별 IC 요금표로 계산했고 다른 회사가 끼면 ‘약’을 붙였습니다. 택시는 2026년 4월 개정된 도쿄 23구 요금과 낮 교통량으로 어림했습니다.</p>
     <p>여행지 정보는 피클이 정리한 목록(2026년 12월 4일)에 인기 있는 곳을 더 찾아 보탠 것입니다(12월 5일 조회). 영업시간과 요금은 가기 전에 다시 확인하세요.</p>
@@ -424,7 +424,7 @@ body:has(#list.cbv:not(.min)) :is(#card #body,#card #acts,#nav){display:none}
   <div id="ticks"><span style="left:13%">일출 6:49</span><span style="left:67.5%">일몰 16:54</span></div>
   <label for="ex">땅 높낮이 강조<b id="exv">7배</b></label>
   <input type="range" id="ex" min="1" max="20" step="1" value="7">
-  <div class="tg"><button id="t-hyp" aria-pressed="false">고도 색</button><button id="t-rail" aria-pressed="true">전철 노선</button><button id="t-lab" aria-pressed="true">이름표</button><button id="t-lite" aria-pressed="false" title="느린 컴퓨터에서: 그림자를 끄고 화면을 덜 선명하게 그립니다">가볍게 보기</button></div>
+  <div class="tg"><button id="t-hyp" aria-pressed="false">고도 색</button><button id="t-rail" aria-pressed="true">전철 노선</button><button id="t-lab" aria-pressed="true">이름표</button><button id="t-lite" aria-pressed="false" title="느린 컴퓨터에서: 그림자를 끄고 화면을 덜 선명하게 그립니다">가볍게 보기</button><button id="t-here" title="지금 보는 곳의 좌표와 방향을 글로 복사합니다. 고칠 곳을 알려줄 때 붙여 넣으세요">이 위치 복사</button></div>
   <div id="key" hidden><div></div><p><span>−3m</span><span>10m</span><span>25m</span><span>45m</span></p></div>
   <p id="hand"><b>두 손가락</b> 위아래로 밀면 기울기, 돌리면 방향, 벌리면 확대</p>
 </section>
@@ -451,6 +451,6 @@ body:has(#list.cbv:not(.min)) :is(#card #body,#card #acts,#nav){display:none}
   <button class="bt pri">지도 열기</button>
   <p id="pwm" role="status">한 번 열면 이 기기에서는 다시 묻지 않습니다.</p>
 </div></form>
-<script src="app.js?v=20261231s"></script>
+<script src="app.js?v=20270101h"></script>
 </body>
 </html>
