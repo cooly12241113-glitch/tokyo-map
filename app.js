@@ -4453,7 +4453,7 @@ if(w!==o.lv||v!==o.m.visible){o.lv=w;o.m.geometry=o[w];o.m.visible=v;za=!0}}}
    aL = [물보라 꼭대기에서 내려온 길이 m, 0 받침·지붕 | 1 아랫몸통 | 2 윗몸통, 둘레를 따라간 길이 m]. 윤곽과 높이는 kabuki.py의 LOW, TOP과 같다 */
 var hjBP=[[[-7168.5,4225.5,106],[-7150.8,4279,99],[-7153,4281.6,97],[-7188.8,4290.2,95],[-7191.4,4288,97],[-7202.6,4247,104],[-7199.5,4232,108]],[[-7176,4229,222],[-7165.2,4268.2,219],[-7168.6,4287.9,224],[-7185.7,4291.9,216],[-7189.2,4289.9,213],[-7199.8,4253.6,218],[-7195.5,4231.9,225],[-7178.4,4227.5,223]]];
 function hjLa(G){let p=G.attributes.position.array,n=p.length/3,o=new Float32Array(n*3);for(let i=0;i<n;i++){let x=p[i*3]*100,y=-p[i*3+2]*100,h=p[i*3+1]*100,b=null;o[i*3]=999;if(h<24.5)continue;
-for(let k=h>120?1:0;k<2;k++){let P=hjBP[k],c=0;for(let e=0;e<P.length;e++){let a=P[e],q=P[(e+1)%P.length],u=q[0]-a[0],v=q[1]-a[1],l=Math.hypot(u,v),s=((x-a[0])*u+(y-a[1])*v)/l,d=Math.abs((x-a[0])*v-(y-a[1])*u)/l+Math.max(0,-s,s-l)*.5;if(d<1.6&&(!b||d<b[0])){let t=Math.min(1,Math.max(0,s/l));b=[d,!k&&e===6?999:a[2]+(q[2]-a[2])*t-3.62*4*t*(1-t)*Math.min(1,l/18)*(k?1:1.12)+1.5-h,k+1,c+s]}c+=l}}
+for(let k=h>120?1:0;k<2;k++){let P=hjBP[k],c=0;for(let e=0;e<P.length;e++){let a=P[e],q=P[(e+1)%P.length],u=q[0]-a[0],v=q[1]-a[1],l=Math.hypot(u,v),s=((x-a[0])*u+(y-a[1])*v)/l,d=Math.abs((x-a[0])*v-(y-a[1])*u)/l+Math.max(0,-s,s-l)*.5;if(!k&&e===6&&h<108&&d<1.6)d=-1;if(d<1.6&&(!b||d<b[0])){let t=Math.min(1,Math.max(0,s/l));b=[d,!k&&e===6?999:a[2]+(q[2]-a[2])*t-3.62*4*t*(1-t)*Math.min(1,l/18)*(k?1:1.12)+1.5-h,k+1,c+s]}c+=l}}
 if(b){o[i*3]=b[1];o[i*3+1]=b[2];o[i*3+2]=b[3]}}G.setAttribute("aL",new ue.BufferAttribute(o,3));return G}
 function hjNt(s){s.uniforms.uTm=Be.uTm;s.vertexShader="attribute vec3 aL;varying vec3 vL;varying float vH;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvL=aL;vH=position.y*100.;");let k="totalEmissiveRadiance+=uN*vColor.rgb*mix(1.0,.09,step(.5,vColor.a));";if(!s.fragmentShader.includes(k)){console.warn("kabuki light");return}
 s.fragmentShader="uniform float uTm;varying vec3 vL;varying float vH;\n"+s.fragmentShader.replace(k,`if(vL.y<.5){${k}}else{
@@ -4463,7 +4463,7 @@ vec3 ice=mix(vec3(.5,.76,1.),vec3(.92,.97,1.),clamp(1.-D/9.,0.,1.));
 float gl=exp(-max(D-5.,0.)/5.5);totalEmissiveRadiance+=uN*ice*gl*(.58+.45*wv)*(.45+.55*lu);
 vec2 g=vec2(vL.z/1.25,vH/1.5),f=fwidth(g),c=floor(g);float r=fract(sin(dot(c,vec2(12.99,78.23)))*43758.5),dt=1.-smoothstep(.12,.34,length(fract(g)-.5));
 totalEmissiveRadiance+=uN*vec3(.8,.93,1.)*dt*step(r,1.05*exp(-max(D-3.,0.)/8.))*(.55+.45*sin(uTm*6.2832*(.25+floor(r*40.)*.0125)+r*99.))*clamp(1.5-max(f.x,f.y)*2.,0.,1.);
-float b=step(1.5,vL.y),up=max(vH-88.,0.);totalEmissiveRadiance+=uN*(b*vec3(.05,.27,.95)*(.75*exp(-up/17.))+(1.-b)*vec3(.35,.55,.8)*.1)*(.18+lu);
+float b=step(1.5,vL.y),up=max(vH-88.,0.);totalEmissiveRadiance+=uN*(b*vec3(.05,.27,.95)*(.75*exp(-up/17.)*smoothstep(82.,88.,vH))+(1.-b)*vec3(.35,.55,.8)*.1)*(.18+lu);
 totalEmissiveRadiance+=uN*vec3(.55,.74,1.)*smoothstep(.4,.75,lu)*(.07+.3*wv)*(1.-pet);}`)}
 /* 가까이에서 밤 조명이 보이는 동안에만 빛이 흐르게 계속 그린다(동작 줄이기와 가벼운 모드에서는 멈춘 모습) */
 var hjFr=null;function hjAn(s){if(!hjOK||Tc||Ft.lite||Be.uN.value<.3||s-Ov<(Pt?66:45))return!1;let c=ft.position;if(Math.hypot(c.x+71.78,c.y-2,c.z+42.58)>12)return!1;hjFr||=[new ue.Frustum,new ue.Matrix4,new ue.Sphere(new ue.Vector3(-71.78,0,-42.58),1.5)];hjFr[2].center.y=1.2*Be.uB.value;return hjFr[0].setFromProjectionMatrix(hjFr[1].multiplyMatrices(ft.projectionMatrix,ft.matrixWorldInverse)).intersectsSphere(hjFr[2])}
