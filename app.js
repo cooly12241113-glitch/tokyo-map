@@ -4489,12 +4489,19 @@ for(let k of g("시티 뷰",-4596,278,150)){hjGraft(A,k,[],[],hjCone,1,0,hjBend)
 // 팀랩 보더리스: 가미야초역 5번 출구에서 지하로(A동 → B동). 지하의 꺾이는 곳은 어림
 for(let k of g("보더리스",-3345,519,150))hjDoor(A,k,[1307],"5",[-3250,535,-3274,529,-3296,512]);
 // 치이카와 파크: 히가시이케부쿠로역 6·7번 출구에서 연락 통로와 선샤인시티 지하 1층으로(공식 지하 1층 안내도를 좌표에 맞춤)
-for(let k of g("치이카와",-5679,8024,150))hjDoor(A,k,[1077],"6·7",[-5561,7681,-5541,7676,-5528,7685,-5492,7687,-5462,7693,-5424,7748,-5355,7848,-5357,7850,-5386,7865,-5475,7921,-5490,7947,-5586,8007,-5610,7998,-5630,7989,-5642,7987,-5658,7999])}
+for(let k of g("치이카와",-5679,8024,150))hjDoor(A,k,[1077],"6·7",[-5561,7681,-5541,7676,-5528,7685,-5492,7687,-5462,7693,-5424,7748,-5355,7848,-5357,7850,-5386,7865,-5475,7921,-5490,7947,-5586,8007,-5610,7998,-5630,7989,-5642,7987,-5658,7999])
+// 도쿄 조이폴리스: 덱스 3층 센터 데크 서쪽 끝, 남쪽 계단, 바다 쪽 데크에서 광장을 지나 입구까지(공식 3층 안내도를 좌표에 맞춤)
+for(let k of g("조이폴리스",-429,-3207,60))hjGraft(A,k,[],[],[-414,-3167],1,0,L=>L[1]?hjBend(L,[[[-392,-3179],[-400,-3175],[-407,-3169],[-414,-3167]],[[-374,-3205],[-392,-3179],[-400,-3175],[-407,-3169],[-414,-3167]],[[-418,-3141],[-418,-3150],[-410,-3158],[-414,-3167]]],45):[[[-414,-3167]],0]);
+// AFURI 하라주쿠: 가게 앞 차도를 비스듬히 건너지 않고 옆 횡단보도로 건넌다
+for(let k of g("AFURI",-6891,1719,40)){let E=[A.P[k][1],A.P[k][2]];hjGraft(A,k,[],[],E,1,0,L=>hjZeb(L,[[-6917,1695],[-6896,1705],[-6829,1732]],[-6904,1701],[[-6903,1693],[-6904,1702],[-6906,1710],[-6890,1716],E]))}}
 var hjCone=[-4531,286];
-/* 길 L을 hjCone 가까이 지나는 곳에서 꺾어 거기서 끝낸다 → [새 길, 늘거나 준 거리] */
-function hjBend(L){let c=0,b=null,E=hjCone,t=(x,y,i)=>{let g=Math.hypot(x-E[0],y-E[1]);if((g<45||i===L.length)&&(!b||c+g*1.5<b[0]))b=[c+g*1.5,i,[x,y],c+g]};
+/* 길 L을 끝길 T(기본은 hjCone 한 점) 가운데 하나의 첫 점에서 r미터 안을 지나는 곳에서 꺾어 그 끝길로 잇는다 → [새 길, 늘거나 준 거리] */
+function hjBend(L,T=[[hjCone]],r=45){let c=0,b=null,M=T.map(t=>t.reduce((m,p,i)=>i?m+Math.hypot(p[0]-t[i-1][0],p[1]-t[i-1][1]):0,0)),t=(x,y,i)=>T.forEach((E,k)=>{let g=Math.hypot(x-E[0][0],y-E[0][1]),w=c+g*1.5+M[k];if((g<r||i===L.length)&&(!b||w<b[0]))b=[w,i,[x,y],c+g+M[k],E]});
 for(let i=1;i<L.length;i++){let p=L[i-1],q=L[i],d=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.ceil(d/3)||1;for(let j=0;j<n;j++){t(p[0]+(q[0]-p[0])*j/n,p[1]+(q[1]-p[1])*j/n,i);c+=d/n}}
-t(...L[L.length-1],L.length);return[[...L.slice(0,b[1]),b[2].map(Math.round),E],b[3]-c]}
+t(...L[L.length-1],L.length);return[[...L.slice(0,b[1]),b[2].map(Math.round),...b[4]],b[3]-c]}
+/* 길 L이 끝에서 차도 R을 횡단보도 z가 아닌 곳으로 건너면 그 뒤를 잘라 끝길 T로 잇는다. 아니면 그대로 둔다 */
+function hjZeb(L,R,z,T){for(let i=L.length-1;i>0;i--){let[a,b]=L[i-1],u=L[i][0]-a,v=L[i][1]-b;for(let j=1;j<R.length;j++){let p=R[j][0]-R[j-1][0],q=R[j][1]-R[j-1][1],k=u*q-v*p;if(!k)continue;let e=R[j-1][0]-a,f=R[j-1][1]-b,s=(e*q-f*p)/k,t=(e*v-f*u)/k;if(s<0||s>1||t<0||t>1)continue;let x=a+u*s,y=b+v*s;if(Math.hypot(x-z[0],y-z[1])<4)return[L,0];
+let c=Math.hypot(x-L[i][0],y-L[i][1]);for(let n=i+1;n<L.length;n++)c+=Math.hypot(L[n][0]-L[n-1][0],L[n][1]-L[n-1][1]);let r=hjBend([...L.slice(0,i),[x,y]],[T],30);return[r[0],r[1]-c]}}return[L,0]}
 /* 장소 k와 역(번호 N 가운데 먼저 있는 것) 사이의 길을 정해진 출구 ex와 출구에서 오는 길 R(좌표를 늘어놓은 것)로 바꾼다 */
 function hjDoor(A,k,N,ex,R){let P=A.P[k],i=-1;for(let n of N)if(i<0)i=(P[3]||[]).findIndex(a=>a[0]===n);if(i<0)return;let L=[],m=0,x=0,y=0;for(let j=0;j<R.length;j+=2)L.push([R[j],R[j+1]]);let e=L[L.length-1];if(Math.hypot(e[0]-P[1],e[1]-P[2])>1)L.push([P[1],P[2]]);
 L.forEach((p,j)=>{if(j)m+=Math.hypot(p[0]-L[j-1][0],p[1]-L[j-1][1])});P[3][i]=[P[3][i][0],Math.round(m),ex,L.reverse().flatMap(p=>{let r=[p[0]-x,p[1]-y];[x,y]=p;return r}),...P[3][i].slice(4)]}
