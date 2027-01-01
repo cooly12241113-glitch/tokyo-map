@@ -4943,13 +4943,13 @@ function shFront(i){let m=shM.children[0];if(!m){if(i<0)return;let g=new ue.Buff
 function hjNetW(){
 // 거리 자료에 없는 횡단보도(cross/)를 보도와 같은 줄로 더한다
 const zebra=(R,c)=>c?R.concat(c.w.map(w=>["r",9,0,0,0,0,0,...w])):R;
-// 타일들 → 걷는 길의 선. 고속도로(0, 1)는 뺀다. 여러 타일에 겹친 길은 번호로 한 번만
-function lines(tiles,T){let S=new Set,L=[];for(let[k,R]of tiles){let[i,j]=k.split("-").map(n=>n*T);for(let r of R){if(r[0]!=="r"||r[1]<2)continue;if(r[6]){if(S.has(r[6]))continue;S.add(r[6])}
-let x=0,y=0,p=[];for(let q=7;q<r.length;q+=2){x+=r[q];y+=r[q+1];let a=x/10+i,b=y/10+j,z=p[p.length-1];if(!z||Math.hypot(a-z[0],b-z[1])>.05)p.push([a,b])}if(p.length>1)L.push({p,b:r[2]&2})}}return L}
+// 타일들 → 걷는 길의 선. 고속도로(0, 1)는 뺀다. 승강장 위의 선(P.X)은 다섯 배, 개찰구(P.G)는 300m로 쳐서 개찰구 안쪽 가게가 아니면 피한다. 여러 타일에 겹친 길은 번호로 한 번만
+function lines(tiles,T,P){let S=new Set,L=[];for(let[k,R]of tiles){let[i,j]=k.split("-").map(n=>n*T),B=new Set,A=P?.X?.[k]||[],C=P?.G?.[k]||[];for(let q=0;q<A.length;q+=5)B.add(A.slice(q,q+5).join());for(let r of R){if(r[0]!=="r"||r[1]<2)continue;let w=B.size&&B.has(r.slice(7,11).join()+","+r.length)?5:1,g=null;if(r[6]){if(S.has(r[6]))continue;S.add(r[6])}
+let x=0,y=0,p=[];for(let q=7;q<r.length;q+=2){x+=r[q];y+=r[q+1];let a=x/10+i,b=y/10+j,z=p[p.length-1];if(r[1]>7&&C.some((v,c)=>c%2<1&&Math.abs(v-x)<2&&Math.abs(C[c+1]-y)<2)){if(p.length){p.push([a,b]);L.push({p,b:r[2]&2,w,g});g=L[L.length-1]}p=[[a,b]];continue}if(!z||Math.hypot(a-z[0],b-z[1])>.05)p.push([a,b])}if(p.length>1)L.push({p,b:r[2]&2,w,g})}}return L}
 // 선 → 그물. 같은 높이에서 만나는 곳을 잇고, 끊긴 끝은 3m 안의 길에 붙인다
 function build(L){let C=25,G=new Map,Sg=[],X=[],Y=[],E=[],node=(x,y)=>(X.push(x),Y.push(y),E.push([]),X.length-1),link=(a,b,d)=>{if(a!==b){E[a].push(b,d);E[b].push(a,d)}},
 put=(s,f)=>{let[a,b]=[s.a,s.b],x0=Math.floor(Math.min(a[0],b[0])/C),x1=Math.floor(Math.max(a[0],b[0])/C),y0=Math.floor(Math.min(a[1],b[1])/C),y1=Math.floor(Math.max(a[1],b[1])/C);for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++)f(i*1e5+j)};
-L.forEach((l,i)=>{let P=l.p,N=P.map(p=>node(p[0],p[1]));l.n=N;for(let k=1;k<P.length;k++){let s={a:P[k-1],b:P[k],na:N[k-1],nb:N[k],l:i,br:l.b,len:Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]),c:[],id:Sg.length};Sg.push(s);put(s,g=>{let q=G.get(g);q?q.push(s):G.set(g,[s])})}});
+L.forEach((l,i)=>{let P=l.p,N=P.map(p=>node(p[0],p[1]));l.n=N;if(l.g)link(l.g.n[l.g.n.length-1],N[0],300);for(let k=1;k<P.length;k++){let s={a:P[k-1],b:P[k],na:N[k-1],nb:N[k],l:i,br:l.b,w:l.w||1,len:Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]),c:[],id:Sg.length};Sg.push(s);put(s,g=>{let q=G.get(g);q?q.push(s):G.set(g,[s])})}});
 let seen=new Set;for(let q of G.values())for(let i=0;i<q.length;i++)for(let j=i+1;j<q.length;j++){let s=q[i],t=q[j];if(s.l===t.l&&Math.abs(s.id-t.id)<2||s.br!==t.br)continue;let K=s.id<t.id?s.id*1e6+t.id:t.id*1e6+s.id;if(seen.has(K))continue;
 let ux=s.b[0]-s.a[0],uy=s.b[1]-s.a[1],vx=t.b[0]-t.a[0],vy=t.b[1]-t.a[1],D=ux*vy-uy*vx;if(Math.abs(D)<1e-6)continue;let wx=t.a[0]-s.a[0],wy=t.a[1]-s.a[1],a=(wx*vy-wy*vx)/D,b=(wx*uy-wy*ux)/D,ea=.3/s.len,eb=.3/t.len;if(a<-ea||a>1+ea||b<-eb||b>1+eb)continue;seen.add(K);
 let n=node(s.a[0]+ux*a,s.a[1]+uy*a);s.c.push([a,n]);t.c.push([b,n])}
@@ -4958,15 +4958,15 @@ around=(x,y,r)=>{let o=new Set;for(let i=Math.floor((x-r)/C);i<=Math.floor((x+r)
 L.forEach((l,i)=>{for(let e of[0,l.p.length-1]){let[x,y]=l.p[e],b=new Map;for(let s of around(x,y,3)){if(s.l===i)continue;let q=pj(s,x,y);if(q[0]<=3&&(!b.has(s.l)||q[0]<b.get(s.l)[0][0]))b.set(s.l,[q,s])}
 let B=[...b.values()],m=Math.min(...B.map(q=>q[0][0]));for(let[q,s]of B)if(q[0]<=Math.max(1,m+.01)){let n=node(q[2],q[3]);s.c.push([q[1],n]);link(l.n[e],n,q[0])}}});
 // 서로 이어진 덩어리와 그 길이
-let U=L.map((_,i)=>i),F=i=>{while(U[i]!==i)i=U[i]=U[U[i]];return i},O=new Map;for(let s of Sg)for(let[,n]of s.c){let o=O.get(n);o===undefined?O.set(n,s.l):U[F(o)]=F(s.l)}
+let U=L.map((_,i)=>i),F=i=>{while(U[i]!==i)i=U[i]=U[U[i]];return i},O=new Map;for(let s of Sg)for(let[,n]of s.w>1?[]:s.c){let o=O.get(n);o===undefined?O.set(n,s.l):U[F(o)]=F(s.l)}
 L.forEach((l,i)=>{for(let e of[0,l.p.length-1])for(let q=0;q<E[l.n[e]].length;q+=2){let o=O.get(E[l.n[e]][q]);if(o!==undefined)U[F(o)]=F(i)}});
 let W=new Map;for(let s of Sg){let f=F(s.l);W.set(f,(W.get(f)||0)+s.len)}let M=[...W].sort((a,b)=>b[1]-a[1])[0]?.[0];
 return{Sg,X,Y,E,node,link,pj,around,main:s=>F(s.l)===M}}
 // 가게나 역을 가까운 길 몇 곳에 잇는다(건물을 가로지르지 않게 이 구간은 세 배로 친다)
 function pin(g,x,y){let b=new Map;for(let s of g.around(x,y,150)){let q=g.pj(s,x,y);if(q[0]<=150&&(!b.has(s.l)||q[0]<b.get(s.l)[0][0]))b.set(s.l,[q,s])}
-let n=g.node(x,y),B=[...b.values()].sort((a,b)=>a[0][0]-b[0][0]),c=B.filter((q,i)=>i<6&&(!i||q[0][0]<60)),m=B.find(q=>g.main(q[1]));if(m&&!c.includes(m))c.push(m);
+let n=g.node(x,y),B=[...b.values()].sort((a,b)=>a[0][0]-b[0][0]),c=B.filter(q=>q[1].w<2).filter((q,i)=>i<6&&(!i||q[0][0]<60)).concat(B.filter(q=>q[1].w>1&&q[0][0]<30).slice(0,2)),m=B.find(q=>g.main(q[1]));if(m&&!c.includes(m))c.push(m);
 for(let[q,s]of c){let m=g.node(q[2],q[3]);s.c.push([q[1],m]);g.link(n,m,q[0]*3+1e-3)}return c.length?n:-1}
-function seal(g){for(let s of g.Sg){let c=s.c.sort((a,b)=>a[0]-b[0]),p=s.na,t=0;for(let[u,n]of c){u=Math.max(0,Math.min(1,u));g.link(p,n,(u-t)*s.len);p=n;t=u}g.link(p,s.nb,(1-t)*s.len)}}
+function seal(g){for(let s of g.Sg){let c=s.c.sort((a,b)=>a[0]-b[0]),p=s.na,t=0;for(let[u,n]of c){u=Math.max(0,Math.min(1,u));g.link(p,n,(u-t)*s.len*s.w);p=n;t=u}g.link(p,s.nb,(1-t)*s.len*s.w)}}
 // 역 통로와 지하도(pass.json): 지상 길과는 입구(1은 3m, 2는 12m 안)에서만 이어진다
 // 통로에 잇는 지하 가게(P.S)는 지상 길과 함께 그 통로 선에도 같은 세 배로 잇는다
 function under(g,P,T,tiles,pins){if(!P)return;let Q=new Map,sx=0,sy=0;for(let i=0;P.S&&i<P.S.length;i+=3){sx+=P.S[i];sy+=P.S[i+1];for(let[n,x,y]of pins)if(n>=0&&Math.hypot(sx/10-x,sy/10-y)<1)Q.set(P.S[i+2],[...Q.get(P.S[i+2])||[],n])}let B=tiles.map(q=>q[0].split("-").map(n=>n*T)),In=(x,y)=>B.some(b=>x>=b[0]&&x<=b[0]+T&&y>=b[1]&&y<=b[1]+T),I=[],x=0,y=0;for(let i=0;i<P.N.length;i+=3){x+=P.N[i];y+=P.N[i+1];let a=x/10,b=y/10;if(!In(a,b)){I.push(-1);continue}let n=g.node(a,b),k=P.N[i+2];I.push(n);if(!k)continue;
@@ -4975,7 +4975,7 @@ P.E.forEach((e,ei)=>{let a=I[e[0]],b=I[e[1]];if(a<0||b<0)return;let w=[a],p=a,X=
 for(let z of Q.get(ei)||[]){let m=null;for(let i=1;i<w.length;i++){let a=[g.X[w[i-1]],g.Y[w[i-1]]],b=[g.X[w[i]],g.Y[w[i]]],q=g.pj({a,b,len:Math.hypot(b[0]-a[0],b[1]-a[1])||1e-6},g.X[z],g.Y[z]);if(!m||q[0]<m[0][0])m=[q,w[i-1],w[i]]}
 let[q,u,v]=m,n=g.node(q[2],q[3]);for(let o of[u,v])g.link(n,o,Math.hypot(g.X[o]-q[2],g.Y[o]-q[3]));g.link(z,n,q[0]*3+1e-3)}})}
 // 한 곳에서 여러 곳까지: [[m, [[x,y]...]] 또는 null]
-function route(tiles,T,from,to,max,pass){let g=build(lines(tiles,T)),A=pin(g,...from),Z=to.map(p=>pin(g,...p));under(g,pass,T,tiles,[[A,...from],...to.map((p,i)=>[Z[i],...p])]);seal(g);if(A<0)return to.map(()=>null);let n=g.X.length,D=new Float64Array(n).fill(1/0),P=new Int32Array(n).fill(-1),H=[[0,A]],left=new Set(Z.filter(z=>z>=0));D[A]=0;
+function route(tiles,T,from,to,max,pass){let g=build(lines(tiles,T,pass)),A=pin(g,...from),Z=to.map(p=>pin(g,...p));under(g,pass,T,tiles,[[A,...from],...to.map((p,i)=>[Z[i],...p])]);seal(g);if(A<0)return to.map(()=>null);let n=g.X.length,D=new Float64Array(n).fill(1/0),P=new Int32Array(n).fill(-1),H=[[0,A]],left=new Set(Z.filter(z=>z>=0));D[A]=0;
 let up=i=>{for(;i;){let p=i-1>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}},dn=()=>{for(let i=0;;){let a=2*i+1,m=i;if(a<H.length&&H[a][0]<H[m][0])m=a;if(a+1<H.length&&H[a+1][0]<H[m][0])m=a+1;if(m===i)break;[H[m],H[i]]=[H[i],H[m]];i=m}};
 let isT=new Set(Z);while(H.length&&left.size){let[d,u]=H[0],e=H.pop();if(H.length){H[0]=e;dn()}if(d>D[u])continue;left.delete(u);if(d>max)break;if(u!==A&&isT.has(u))continue;let q=g.E[u];for(let i=0;i<q.length;i+=2){let v=q[i],c=d+q[i+1];if(c<D[v]){D[v]=c;P[v]=u;H.push([c,v]);up(H.length-1)}}}
 return Z.map((z,k)=>{if(z<0||D[z]===1/0||left.has(z))return null;let p=[],m=0;for(let u=z;u>=0;u=P[u])p.push([g.X[u],g.Y[u]]);p.reverse();let o=[p[0]];for(let i=1;i<p.length;i++){m+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);let a=o[o.length-1],b=p[i],c=p[i+1];if(c){let l=Math.hypot(c[0]-a[0],c[1]-a[1])||1;if(Math.hypot(b[0]-a[0],b[1]-a[1])<.5||Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/l<.15&&(b[0]-a[0])*(c[0]-b[0])+(b[1]-a[1])*(c[1]-b[1])>=0)continue}o.push(b)}return[m,o]})}
