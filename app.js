@@ -4909,6 +4909,8 @@ function shMark(h,t){let n=null;if(h){let v=h.v,y=v.b*Be.uT.value+v.h*Be.uB.valu
 function shFront(i){let m=shM.children[0];if(!m){if(i<0)return;let g=new ue.BufferGeometry;for(let k in shM.geometry.attributes)g.setAttribute(k,shM.geometry.attributes[k]);g.setIndex(shM.geometry.index);let t=shM.material.clone();t.depthTest=!1;m=new ue.Mesh(g,t);m.frustumCulled=!1;m.renderOrder=9;m.raycast=()=>{};shM.add(m)}m.visible=i>=0;i>=0&&m.geometry.setDrawRange(i*6,6)}
 /* 거리 자료(road 타일)로 걷는 길 찾기. 일꾼(worker) 안에서 돈다. 단위 m, 타일 T m, 원점은 지도 남서쪽 모서리 */
 function hjNetW(){
+// 거리 자료에 없는 횡단보도(cross/)를 보도와 같은 줄로 더한다
+const zebra=(R,c)=>c?R.concat(c.w.map(w=>["r",9,0,0,0,0,0,...w])):R;
 // 타일들 → 걷는 길의 선. 고속도로(0, 1)는 뺀다. 여러 타일에 겹친 길은 번호로 한 번만
 function lines(tiles,T){let S=new Set,L=[];for(let[k,R]of tiles){let[i,j]=k.split("-").map(n=>n*T);for(let r of R){if(r[0]!=="r"||r[1]<2)continue;if(r[6]){if(S.has(r[6]))continue;S.add(r[6])}
 let x=0,y=0,p=[];for(let q=7;q<r.length;q+=2){x+=r[q];y+=r[q+1];let a=x/10+i,b=y/10+j,z=p[p.length-1];if(!z||Math.hypot(a-z[0],b-z[1])>.05)p.push([a,b])}if(p.length>1)L.push({p,b:r[2]&2})}}return L}
@@ -4942,8 +4944,8 @@ function route(tiles,T,from,to,max,pass){let g=build(lines(tiles,T)),A=pin(g,...
 let up=i=>{for(;i;){let p=i-1>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}},dn=()=>{for(let i=0;;){let a=2*i+1,m=i;if(a<H.length&&H[a][0]<H[m][0])m=a;if(a+1<H.length&&H[a+1][0]<H[m][0])m=a+1;if(m===i)break;[H[m],H[i]]=[H[i],H[m]];i=m}};
 let isT=new Set(Z);while(H.length&&left.size){let[d,u]=H[0],e=H.pop();if(H.length){H[0]=e;dn()}if(d>D[u])continue;left.delete(u);if(d>max)break;if(u!==A&&isT.has(u))continue;let q=g.E[u];for(let i=0;i<q.length;i+=2){let v=q[i],c=d+q[i+1];if(c<D[v]){D[v]=c;P[v]=u;H.push([c,v]);up(H.length-1)}}}
 return Z.map((z,k)=>{if(z<0||D[z]===1/0||left.has(z))return null;let p=[],m=0;for(let u=z;u>=0;u=P[u])p.push([g.X[u],g.Y[u]]);p.reverse();let o=[p[0]];for(let i=1;i<p.length;i++){m+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);let a=o[o.length-1],b=p[i],c=p[i+1];if(c){let l=Math.hypot(c[0]-a[0],c[1]-a[1])||1;if(Math.hypot(b[0]-a[0],b[1]-a[1])<.5||Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/l<.15&&(b[0]-a[0])*(c[0]-b[0])+(b[1]-a[1])*(c[1]-b[1])>=0)continue}o.push(b)}return[m,o]})}
-if(typeof postMessage==="function"&&typeof window==="undefined")self.onmessage=({data:q})=>{let r=null,t=performance.now();try{r=route(q.tiles.map(([k,s])=>[k,JSON.parse(s)]),q.T,q.from,q.to,q.max,q.pass&&JSON.parse(q.pass))}catch(e){console.error("walk",e)}postMessage({n:q.n,r,ms:performance.now()-t})};
-return{lines,build,route}}
+if(typeof postMessage==="function"&&typeof window==="undefined")self.onmessage=({data:q})=>{let r=null,t=performance.now();try{r=route(q.tiles.map(([k,s,c])=>[k,zebra(JSON.parse(s),c&&JSON.parse(c))]),q.T,q.from,q.to,q.max,q.pass&&JSON.parse(q.pass))}catch(e){console.error("walk",e)}postMessage({n:q.n,r,ms:performance.now()-t})};
+return{lines,build,route,zebra}}
 /* 미리 받아 둔 도보 길이 없는 곳(체인점 지점 등): 3km 안이면 거리 자료로 길을 찾아 직선 대신 쓴다.
    찾는 동안, 그리고 자료가 없는 곳에서는 전처럼 직선거리로 어림한다 */
 var hjWc=new Map,hjWd=new Set,hjWp=new Map,hjWw=null,hjWi=0,hjWq=null;
@@ -4951,7 +4953,7 @@ function hjWg(a,b){let r=hjWc.get(a.id+"|"+b.id);if(r)return r;r=hjWc.get(b.id+"
 globalThis.hjWn=hjWg; // 길 계산 쪽은 범위가 달라 이 이름으로만 볼 수 있다
 async function hjWf(a,Z){let T=3000,O=[ke.ext[0]*100,ke.ext[1]*100],P=[a,...Z],f=(k,g,d)=>Math.floor((g(...P.map(p=>p[k]))+d-O[k])/T),K=[];for(let i=f(0,Math.min,-400);i<=f(0,Math.max,400);i++)for(let j=f(1,Math.min,-400);j<=f(1,Math.max,400);j++)if(i>=0&&j>=0&&i<10&&j<10)K.push(i+"-"+j);
 let ps=hjWq||(hjWq=fetch("pass.json").then(r=>r.ok?r.text():Promise.reject(Error("pass "+r.status))).catch(e=>{console.warn("walk",e);hjWq=null}));
-let tiles=(await Promise.all(K.map(async k=>{let r=await fetch(`road/${k}.json`);if(r.status===404)return;if(!r.ok)throw Error("road "+r.status);return[k,await r.text()]}))).filter(Boolean);
+let tiles=(await Promise.all(K.map(async k=>{let cr=fetch(`cross/${k}.json`).then(r=>r.ok?r.text():null).catch(()=>null),r=await fetch(`road/${k}.json`);if(r.status===404)return;if(!r.ok)throw Error("road "+r.status);let c=await cr;return[k,await r.text(),c]}))).filter(Boolean);
 let pass=await ps;if(!hjWw){hjWw=new Worker(URL.createObjectURL(new Blob([`(${hjNetW})()`],{type:"text/javascript"})));hjWw.onmessage=({data:q})=>{hjWp.get(q.n)?.(q);hjWp.delete(q.n)};hjWw.onerror=()=>{for(let f of hjWp.values())f({});hjWp.clear();hjWw=null}}
 let q=await new Promise(ok=>{let n=++hjWi;hjWp.set(n,ok);hjWw.postMessage({n,tiles,pass,T,from:[a[0]-O[0],a[1]-O[1]],to:Z.map(p=>[p[0]-O[0],p[1]-O[1]]),max:9000})});
 return Z.map((z,i)=>{let r=q.r?.[i];return r&&r[0]<Math.hypot(z[0]-a[0],z[1]-a[1])*2+100?[r[0],r[1].map(p=>[p[0]+O[0],p[1]+O[1]])]:null})}
