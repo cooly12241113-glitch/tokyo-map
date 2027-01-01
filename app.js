@@ -4391,7 +4391,7 @@ o.m.updateWorldMatrix(!0,!1);nwV.setFromMatrixPosition(o.m.matrixWorld);let s=o.
 l=nwC[o.k].near&&!Pt&&!Ft.lite&&d<(o.lv==="near"?3.4:3)?"near":d<(o.lv==="far"?18:20)?"mid":"far";if(l==="near"&&!o.g.near){nwGet(o,"near");l="mid"}
 if(l!==o.lv){o.lv||o.c.geometry.setIndex(o.cut);o.lv=l;o.m.geometry=o.g[l];o.m.visible=!0;za=!0}}}
 /* 하라주쿠: 메이지 신궁, 하라카도, 다케시타도리. 새 모델을 다 받았을 때만 옛 건물을 뺀다 */
-var hjC={meiji:{o:[-72.7,20.3],r:1.2,n:4.2,f:60},harakado:{o:[-68.1,12.02],r:.4,n:4,f:60},takeshita:{o:[-68,14.9],r:1.9,n:3.2,f:22}},hjL=[],hjOK=!1,hjP=null,hjM=null,hjD=null,hjV=null,
+var hjC={meiji:{o:[-72.7,20.3],r:1.2,n:4.2,f:60},harakado:{o:[-68.1,12.02],r:.4,n:4,f:60},takeshita:{o:[-68,14.9],r:1.9,n:3.2,f:22},kabuki:{o:[-71.78,42.58],r:.3,n:6,f:1e9}},hjL=[],hjOK=!1,hjP=null,hjM=null,hjD=null,hjV=null,
 hjZ=[[[-73.37,19.3],[-71.99,19.3],[-71.99,21.48],[-73.37,21.48]],[[-67.6877,12.1266],[-68.224,12.4257],[-68.5051,11.9219],[-67.9688,11.6228]]];
 function hjIn(x,y,k){for(let i=k||0;i<(k===void 0?hjZ.length:k+1);i++){let P=hjZ[i],c=!1;for(let a=0,b=P.length-1;a<P.length;b=a++)if(P[a][1]>y!==P[b][1]>y&&x<(P[b][0]-P[a][0])*(y-P[a][1])/(P[b][1]-P[a][1])+P[a][0])c=!c;if(c)return!0}return!1}
 async function hjGeo(k){let r=await fetch(`model/hj_${k}.bin`);if(!r.ok)throw Error(r.status);let b=await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(),[n,m]=new Uint32Array(b,0,2),[ox,oy]=new Int32Array(b,8,2),q=new Int16Array(b,16,n*4),c=new Uint8Array(b,16+n*8,n*4),d=new Int8Array(b,16+n*12,n*3),I=new Int32Array(b,16+n*15+3&-4,m),
@@ -4404,7 +4404,9 @@ hjM=py();let f=hjM.onBeforeCompile;hjM.onBeforeCompile=s=>{f(s);v(s)};hjM.custom
 Object.keys(hjC).forEach((k,i)=>{let m=new ue.Mesh(G[i],hjM);m.customDepthMaterial=hjD;m.castShadow=m.receiveShadow=!0;m.frustumCulled=!1;on.add(m);hjL.push({k,m,mid:G[i],near:null,w:0,bad:0,lv:"mid"})});hjOK=!0;
 let o=globalThis.stNo;globalThis.stNo=p=>hjIn(p[0],p[1])||!!o?.(p)}
 /* 옛 건물 빼기: 세 점이 모두 신궁 구역 안에 있거나, 옛 하라카도 건물의 네 모서리인 면만(옆 건물은 그대로) */
-var hjK=[[-68.1907,12.4202],[-68.496,11.922],[-68.0035,11.6207],[-67.699,12.1194]];
+var hjK=[[-68.1907,12.4202],[-68.496,11.922],[-68.0035,11.6207],[-67.699,12.1194],
+// 옛 가부키초 타워: 받침과 기둥
+[-72.0913,42.2041],[-72.0044,42.1792],[-71.6523,42.1904],[-71.4717,42.834],[-71.9155,42.959],[-72.0967,42.3149],[-71.9985,42.5361],[-71.9546,42.3188],[-71.7837,42.2754],[-71.7603,42.2896],[-71.6519,42.6821],[-71.6855,42.8789],[-71.8564,42.9194],[-71.8921,42.8989]];
 /* 새 건물을 건물 목록에 올린다: 간판, 이름표, 눌렀을 때의 가게 목록이 이것을 쓴다. hj는 간판을 걸 벽 [x,z,바깥nx,nz,폭,{h:벽 높이,y:간판 밑 높이,w:최대 폭}] */
 var hjR=!1;
 function hjReg(){if(hjR)return;hjR=!0;let c=Math.cos(.09076),n=Math.sin(.09076),L=[],
@@ -4416,8 +4418,11 @@ hall(...W(0,86),.27,.655,.152,.327,.03,.03);hall(...W(0,.2),.14,.075,.14,.327,.0
 hall(-73.13,19.615,.22,.15,.106,.327,.018,.026);hall(-72.723,19.6,.06,.09,.072,.327,.012,.02);hall(-72.338,20.032,.25,.08,.076,.33,.015,.022);hall(-72.335,20.8,.23,.34,.155,.339,.024,.03);hall(-72.315,20.48,.2,.2,.12,.339,.018,.026);
 // 하라카도: 정원과 입구를 피해 유리가 높은 곳에만. p는 오모테산도 쪽 길이, q는 안쪽(m)
 let P=(p,q)=>[-67.769+(-.8733*p-.4872*q)/100,12.162+(.4872*p-.8733*q)/100],H=(p,q,i,j,l,h)=>{let[x,y]=P(p+i*.4,q+j*.4);return[x,-y,-.8733*i-.4872*j,-(.4872*i-.8733*j),l,{h,v:1}]};
-add(-68.0973,12.0201,.5768,.5847,.365,.239,-.5485,[H(37.4,0,0,-1,.138,.27),H(-6.8,35,-1,0,.33,.34),H(49.3,32.6,1,0,.44,.277),H(22.8,55,0,1,.56,.277)]);w0(L)}
-function hjCut(s){if(!hjOK)return;hjReg();s.updateWorldMatrix(!0,!0);let b=new ue.Box3,v=new ue.Vector3;s.traverse(m=>{if(!m.isMesh||!m.geometry.index)return;let g=m.geometry,p=g.attributes.position,ix=g.index.array;g.computeBoundingBox();b.copy(g.boundingBox).applyMatrix4(m.matrixWorld);if(b.max.x<-73.4||b.min.x>-67.6||b.max.z<-21.5||b.min.z>-11.6)return;
+add(-68.0973,12.0201,.5768,.5847,.365,.239,-.5485,[H(37.4,0,0,-1,.138,.27),H(-6.8,35,-1,0,.33,.34),H(49.3,32.6,1,0,.44,.277),H(22.8,55,0,1,.56,.277)]);
+// 가부키초 타워: 받침 벽의 빈 벽돌 자리. 광장 쪽은 대형 화면과 아치 사이 기둥
+let K=(a,b,s,l)=>{let dx=b[0]-a[0],dy=b[1]-a[1],q=Math.hypot(dx,dy);dx/=q;dy/=q;return[a[0]+dx*s+dy*.003,-(a[1]+dy*s-dx*.003),dy,dx,l,{h:.205,v:1}]},A=[-71.652,42.218],B=[-71.478,42.81],C=[-71.5,42.842],D=[-71.908,42.935],E=[-71.927,42.917],F=[-72.059,42.448];
+add(-71.784,42.5746,.46,.668,2.25,.322,-.2745,[K(A,B,.358,.094),K(C,D,.209,.15),K(E,F,.243,.15),K([-72.004,42.289],[-71.867,42.276],.07,.13)]);w0(L)}
+function hjCut(s){if(!hjOK)return;hjReg();s.updateWorldMatrix(!0,!0);let b=new ue.Box3,v=new ue.Vector3;s.traverse(m=>{if(!m.isMesh||!m.geometry.index)return;let g=m.geometry,p=g.attributes.position,ix=g.index.array;g.computeBoundingBox();b.copy(g.boundingBox).applyMatrix4(m.matrixWorld);if((b.max.x<-73.4||b.min.x>-67.6||b.max.z<-21.5||b.min.z>-11.6)&&(b.max.x<-72.1||b.min.x>-71.4||b.max.z<-43||b.min.z>-42.1))return;
 let h=new Uint8Array(p.count);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);h[i]=hjIn(v.x,-v.z,0)?1:hjK.some(k=>Math.hypot(k[0]-v.x,k[1]+v.z)<.012)?2:0}let o=[];for(let i=0;i<ix.length;i+=3){let a=h[ix[i]];a&&a===h[ix[i+1]]&&a===h[ix[i+2]]||o.push(ix[i],ix[i+1],ix[i+2])}if(o.length<ix.length)g.setIndex(new ue.BufferAttribute(new ix.constructor(o),1))})}
 function hjUp(){if(!hjOK)return;let c=ft.position,L=Va.torii;if(L){let v=Math.hypot(c.x+72.7,c.y,c.z+20.3)>(L.visible?22:24);if(v!==L.visible){L.visible=v;za=!0}} // 멀리서 찾는 표식은 가까이에서 숨긴다
 for(let o of hjL){let q=hjC[o.k],d=Math.max(0,Math.hypot(c.x-q.o[0],c.y,c.z+q.o[1])-q.r),s=Pt?.6:1,w=!Ft.lite&&d<q.n*s*(o.lv==="near"?1.15:1)?"near":"mid",v=d<q.f;
@@ -4514,7 +4519,7 @@ q.replaceChildren(hd,ul,ne("footer","","2026년 12월 공개 자료 기준입니
 function hqLf(h){h.vertexShader="varying vec3 vLf;varying float vTk;\n"+h.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvLf=position;vTk=step(length(position.xz),.18)*step(position.y,1.3);");
 h.fragmentShader="varying vec3 vLf;varying float vTk;float lh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}float ln(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lh(i),lh(i+vec2(1.,0.)),f.x),mix(lh(i+vec2(0.,1.)),lh(i+vec2(1.,1.)),f.x),f.y);}\n"+h.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\n{float lx=length(fwidth(vLf)),k=1.-smoothstep(.08,.35,lx),a=ln(vLf.xy*8.+vLf.z*5.+40.)*.5+ln(vLf.zy*8.-vLf.x*5.+70.)*.5,b=ln(vLf.xz*19.+vLf.y*11.+90.);if(vTk<.5){diffuseColor.rgb*=1.+k*((a-.5)*.95+(b-.5)*.5);float rm=abs(dot(normalize(vNormal),normalize(vViewPosition)));if(k>.2&&rm<(a*.65+b*.35-.30)*1.35*k)discard;}}")}globalThis.hqLf=hqLf;
 // 거리 소품: 시부야, 게야키자카
-var stZ={shibuya:[-71.8,2.4,4.3],keyaki:[-45,1.7,4],harajuku:[-68,14.95,2.15],meiji:[-72.84,20.2,1.35]},stD={},stM=null,stK="",stMs=0,stN={},stLed=null,stW=null;
+var stZ={shibuya:[-71.8,2.4,4.3],keyaki:[-45,1.7,4],harajuku:[-68,14.95,2.15],meiji:[-72.84,20.2,1.35],kabuki:[-71.35,42.35,1]},stD={},stM=null,stK="",stMs=0,stN={},stLed=null,stW=null;
 function stG(P){let p=[],n=[],c=[],l=[],wk=[],gs=[],m=new ue.Matrix4,e=new ue.Euler,q=new ue.Quaternion,v=new ue.Vector3,C=new ue.Color;
 for(let o of P){let g=o.g||new ue.BoxGeometry(...o.b);if(o.t){let a=g.attributes.position;for(let i=0;i<a.count;i++)if(a.getY(i)>0)a.setX(i,a.getX(i)*o.t[0]+(o.t[2]||0)),a.setZ(i,a.getZ(i)*o.t[1]);g.computeVertexNormals()}
 if(g.index)g=g.toNonIndexed();if(o.f){g.scale(...o.f)}if(o.t||o.g?.type==="ExtrudeGeometry"&&0)g.computeVertexNormals();m.compose(v.set(...(o.p||[0,0,0])),q.setFromEuler(e.set(...(o.r||[0,0,0]))),new ue.Vector3(1,1,1));g.applyMatrix4(m);C.set(o.c||"#fff");let a=g.attributes;for(let i=0;i<a.position.count;i++){p.push(a.position.getX(i)/100,a.position.getY(i)/100,a.position.getZ(i)/100);n.push(a.normal.getX(i),a.normal.getY(i),a.normal.getZ(i));c.push(C.r,C.g,C.b,o.k?1:0);l.push(o.l||0);wk.push(o.w||0);gs.push(o.s||0)}}
