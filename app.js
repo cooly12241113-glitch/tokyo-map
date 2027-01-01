@@ -4899,22 +4899,27 @@ function pin(g,x,y){let b=new Map;for(let s of g.around(x,y,150)){let q=g.pj(s,x
 let n=g.node(x,y),B=[...b.values()].sort((a,b)=>a[0][0]-b[0][0]),c=B.filter((q,i)=>i<6&&(!i||q[0][0]<60)),m=B.find(q=>g.main(q[1]));if(m&&!c.includes(m))c.push(m);
 for(let[q,s]of c){let m=g.node(q[2],q[3]);s.c.push([q[1],m]);g.link(n,m,q[0]*3+1e-3)}return c.length?n:-1}
 function seal(g){for(let s of g.Sg){let c=s.c.sort((a,b)=>a[0]-b[0]),p=s.na,t=0;for(let[u,n]of c){u=Math.max(0,Math.min(1,u));g.link(p,n,(u-t)*s.len);p=n;t=u}g.link(p,s.nb,(1-t)*s.len)}}
+// 역 통로와 지하도(pass.json): 지상 길과는 입구(1은 3m, 2는 12m 안)에서만 이어진다
+function under(g,P,T,tiles){if(!P)return;let B=tiles.map(q=>q[0].split("-").map(n=>n*T)),In=(x,y)=>B.some(b=>x>=b[0]&&x<=b[0]+T&&y>=b[1]&&y<=b[1]+T),I=[],x=0,y=0;for(let i=0;i<P.N.length;i+=3){x+=P.N[i];y+=P.N[i+1];let a=x/10,b=y/10;if(!In(a,b)){I.push(-1);continue}let n=g.node(a,b),k=P.N[i+2];I.push(n);if(!k)continue;
+let R=k>1?12:3,m=null;for(let s of g.around(a,b,R)){let q=g.pj(s,a,b);if(q[0]<=R&&(!m||q[0]<m[0][0]))m=[q,s]}if(m){let[q,s]=m,o=g.node(q[2],q[3]);s.c.push([q[1],o]);g.link(n,o,q[0])}}
+for(let e of P.E){let a=I[e[0]],b=I[e[1]];if(a<0||b<0)continue;let p=a,X=g.X[a],Y=g.Y[a],l=(n)=>g.link(p,n,Math.hypot(g.X[n]-g.X[p],g.Y[n]-g.Y[p]));for(let q=2;q<e.length;q+=2){X+=e[q]/10;Y+=e[q+1]/10;let n=g.node(X,Y);l(n);p=n}l(b)}}
 // 한 곳에서 여러 곳까지: [[m, [[x,y]...]] 또는 null]
-function route(tiles,T,from,to,max){let g=build(lines(tiles,T)),A=pin(g,...from),Z=to.map(p=>pin(g,...p));seal(g);if(A<0)return to.map(()=>null);let n=g.X.length,D=new Float64Array(n).fill(1/0),P=new Int32Array(n).fill(-1),H=[[0,A]],left=new Set(Z.filter(z=>z>=0));D[A]=0;
+function route(tiles,T,from,to,max,pass){let g=build(lines(tiles,T)),A=pin(g,...from),Z=to.map(p=>pin(g,...p));under(g,pass,T,tiles);seal(g);if(A<0)return to.map(()=>null);let n=g.X.length,D=new Float64Array(n).fill(1/0),P=new Int32Array(n).fill(-1),H=[[0,A]],left=new Set(Z.filter(z=>z>=0));D[A]=0;
 let up=i=>{for(;i;){let p=i-1>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}},dn=()=>{for(let i=0;;){let a=2*i+1,m=i;if(a<H.length&&H[a][0]<H[m][0])m=a;if(a+1<H.length&&H[a+1][0]<H[m][0])m=a+1;if(m===i)break;[H[m],H[i]]=[H[i],H[m]];i=m}};
 let isT=new Set(Z);while(H.length&&left.size){let[d,u]=H[0],e=H.pop();if(H.length){H[0]=e;dn()}if(d>D[u])continue;left.delete(u);if(d>max)break;if(u!==A&&isT.has(u))continue;let q=g.E[u];for(let i=0;i<q.length;i+=2){let v=q[i],c=d+q[i+1];if(c<D[v]){D[v]=c;P[v]=u;H.push([c,v]);up(H.length-1)}}}
 return Z.map((z,k)=>{if(z<0||D[z]===1/0||left.has(z))return null;let p=[],m=0;for(let u=z;u>=0;u=P[u])p.push([g.X[u],g.Y[u]]);p.reverse();let o=[p[0]];for(let i=1;i<p.length;i++){m+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);let a=o[o.length-1],b=p[i],c=p[i+1];if(c){let l=Math.hypot(c[0]-a[0],c[1]-a[1])||1;if(Math.hypot(b[0]-a[0],b[1]-a[1])<.5||Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/l<.15&&(b[0]-a[0])*(c[0]-b[0])+(b[1]-a[1])*(c[1]-b[1])>=0)continue}o.push(b)}return[m,o]})}
-if(typeof postMessage==="function"&&typeof window==="undefined")self.onmessage=({data:q})=>{let r=null,t=performance.now();try{r=route(q.tiles.map(([k,s])=>[k,JSON.parse(s)]),q.T,q.from,q.to,q.max)}catch(e){console.error("walk",e)}postMessage({n:q.n,r,ms:performance.now()-t})};
+if(typeof postMessage==="function"&&typeof window==="undefined")self.onmessage=({data:q})=>{let r=null,t=performance.now();try{r=route(q.tiles.map(([k,s])=>[k,JSON.parse(s)]),q.T,q.from,q.to,q.max,q.pass&&JSON.parse(q.pass))}catch(e){console.error("walk",e)}postMessage({n:q.n,r,ms:performance.now()-t})};
 return{lines,build,route}}
 /* 미리 받아 둔 도보 길이 없는 곳(체인점 지점 등): 3km 안이면 거리 자료로 길을 찾아 직선 대신 쓴다.
    찾는 동안, 그리고 자료가 없는 곳에서는 전처럼 직선거리로 어림한다 */
-var hjWc=new Map,hjWd=new Set,hjWp=new Map,hjWw=null,hjWi=0;
+var hjWc=new Map,hjWd=new Set,hjWp=new Map,hjWw=null,hjWi=0,hjWq=null;
 function hjWg(a,b){let r=hjWc.get(a.id+"|"+b.id);if(r)return r;r=hjWc.get(b.id+"|"+a.id);return r&&[r[0],r[1].slice().reverse()]}
 globalThis.hjWn=hjWg; // 길 계산 쪽은 범위가 달라 이 이름으로만 볼 수 있다
 async function hjWf(a,Z){let T=3000,O=[ke.ext[0]*100,ke.ext[1]*100],P=[a,...Z],f=(k,g,d)=>Math.floor((g(...P.map(p=>p[k]))+d-O[k])/T),K=[];for(let i=f(0,Math.min,-400);i<=f(0,Math.max,400);i++)for(let j=f(1,Math.min,-400);j<=f(1,Math.max,400);j++)if(i>=0&&j>=0&&i<10&&j<10)K.push(i+"-"+j);
+let ps=hjWq||(hjWq=fetch("pass.json").then(r=>r.ok?r.text():Promise.reject(Error("pass "+r.status))).catch(e=>{console.warn("walk",e);hjWq=null}));
 let tiles=(await Promise.all(K.map(async k=>{let r=await fetch(`road/${k}.json`);if(r.status===404)return;if(!r.ok)throw Error("road "+r.status);return[k,await r.text()]}))).filter(Boolean);
-if(!hjWw){hjWw=new Worker(URL.createObjectURL(new Blob([`(${hjNetW})()`],{type:"text/javascript"})));hjWw.onmessage=({data:q})=>{hjWp.get(q.n)?.(q);hjWp.delete(q.n)};hjWw.onerror=()=>{for(let f of hjWp.values())f({});hjWp.clear();hjWw=null}}
-let q=await new Promise(ok=>{let n=++hjWi;hjWp.set(n,ok);hjWw.postMessage({n,tiles,T,from:[a[0]-O[0],a[1]-O[1]],to:Z.map(p=>[p[0]-O[0],p[1]-O[1]]),max:9000})});
+let pass=await ps;if(!hjWw){hjWw=new Worker(URL.createObjectURL(new Blob([`(${hjNetW})()`],{type:"text/javascript"})));hjWw.onmessage=({data:q})=>{hjWp.get(q.n)?.(q);hjWp.delete(q.n)};hjWw.onerror=()=>{for(let f of hjWp.values())f({});hjWp.clear();hjWw=null}}
+let q=await new Promise(ok=>{let n=++hjWi;hjWp.set(n,ok);hjWw.postMessage({n,tiles,pass,T,from:[a[0]-O[0],a[1]-O[1]],to:Z.map(p=>[p[0]-O[0],p[1]-O[1]]),max:9000})});
 return Z.map((z,i)=>{let r=q.r?.[i];return r&&r[0]<Math.hypot(z[0]-a[0],z[1]-a[1])*2+100?[r[0],r[1].map(p=>[p[0]+O[0],p[1]+O[1]])]:null})}
 function hjWt(W){if(!W||!gt||typeof Worker>"u")return W;let far=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y)*100,m=p=>[p.x*100,p.y*100],J=[],dir=W.walk.path.length<3&&far(W.a,W.b)<3e3;
 for(let[e,o]of[[W.b,W.a],[W.a,W.b]]){let Z=[],cb=String(e.id).startsWith("cb-");if(dir&&(cb||e===W.b)&&!hjWd.has(o.id+"|"+e.id)){dir=!1;hjWd.add(o.id+"|"+e.id).add(e.id+"|"+o.id);Z.push([m(o),r=>{hjWc.set(e.id+"|"+o.id,[r[0],r[1].map(p=>[p[0]/100,p[1]/100])])}])}
