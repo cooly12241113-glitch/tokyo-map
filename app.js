@@ -4496,7 +4496,7 @@ function hjUnd(S){if(!hjOK||S[0]<71||S[0]>74.6||S[1]>-61.6||S[1]<-65.6)return!1;
 var rlD=null,rlOK=!1,rlP=null,rlM=null,rlL=[],rlOn=!0,rlXr=!1,rlF=null,rlC=new Map,rlU=null,rlFl=[],rlT0=null,rlTs=0,rlSp=1,rlNow=0,rlTm="",rlPat=[],rlAct=new Map,rlActT=-1e9,rlBy=new Map,rlPts=null,rlLast=0,rlSt={},rlWho=null,rlZoom=null,rlSign=new Map,
 rlHex=c=>{let v=new ue.Color(c);return[v.r,v.g,v.b]},
 rlBodyCol={G:"#f2c21b",M:"#cf2b33",KK:"#c5202c",JY:"#eef1ef",MO:"#eef2f5",U:"#eceff1",H:"#c9c6bd"};
-function rlGo(){rlP=Promise.all([fetch("rail.json").then(r=>r.ok?r.json():Promise.reject(Error(r.status)))]).catch(e=>(console.warn("rail",e),null));rlSt.p2=fetch("rail2.json").then(r=>r.ok?r.json():null).catch(()=>null)}
+function rlGo(){rlP=Promise.all([fetch("rail.json?v=3").then(r=>r.ok?r.json():Promise.reject(Error(r.status)))]).catch(e=>(console.warn("rail",e),null));rlSt.p2=fetch("rail2.json?v=3").then(r=>r.ok?r.json():null).catch(()=>null)}
 function rlGeo(){return{p:[],g:[],c:[],n:[]}}
 function rlBuf(b){let g=new ue.BufferGeometry;g.setAttribute("position",new ue.Float32BufferAttribute(b.p,3));g.setAttribute("aG",new ue.Float32BufferAttribute(b.g,1));g.setAttribute("color",new ue.Float32BufferAttribute(b.c,4));g.setAttribute("normal",new ue.Float32BufferAttribute(b.n,3));return g}
 // 네 점(각각 [x,h,z,땅])으로 면 하나
@@ -4549,9 +4549,9 @@ if(!P.some(p=>p[4]))return m;rlSt.gr=(rlSt.gr||0)+1;let R=[];run((i,j)=>{if(!P[i
 return R.map(c=>{let o=["l",r[1],r[2]?r[2]+"_"+Math.round(ox/10+c[0][0]/100)+"_"+Math.round(oy/10+c[0][1]/100):0],x=0,y=0;for(let p of c){o.push(p[0]-x,p[1]-y);x=p[0];y=p[1]}return JSON.stringify(o)}).join()||'["j",-99999,-99999,0]'})}
 /* ---------- 옆 선로: 새로 만들지 않은 노선의 철길(열차는 없다). rail2.json, 250m 칸으로 나눠 그린다 ---------- */
 var rlS2=null,rlSC=new Map;
-function rlSide(R){if(!R)return;let M=new Map,hi=new Map;R.L.forEach((A,kind)=>{for(let a of A){let n=a.length/5,P=[],s=[0,0,0,0,0],D=0;for(let i=0;i<n;i++){for(let k=0;k<5;k++)s[k]+=a[i*5+k];P.push([s[0]/1e3,s[2]/1e3,-s[1]/1e3,null,0,0,s[3]/5,s[4]/5,0])}
+function rlSide(R){if(!R)return;let M=new Map,hi=new Map,C=[];R.L.forEach((A,kind)=>{for(let a of A){let n=a.length/5,P=[],s=[0,0,0,0,0],D=0;for(let i=0;i<n;i++){for(let k=0;k<5;k++)s[k]+=a[i*5+k];let q=[s[0]/1e3,s[2]/1e3,-s[1]/1e3,null,0,0,s[3]/5,s[4]/5,0],o=P.at(-1);if(o&&Math.min(o[1],q[1])<.03){let m=Math.ceil(Math.hypot(q[0]-o[0],q[2]-o[2])*5);for(let k=1;k<m;k++)P.push(o.map((v,j)=>j===3?null:j>5&&j<8&&v*q[j]<0?v:v+(q[j]-v)*k/m))}P.push(q)}n=P.length;C.push(P);
 for(let i=0;i<n;i++){let a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],p=P[i],d=(u,v)=>{let x=v[0]-u[0],z=v[2]-u[2],l=Math.hypot(x,z)||1;return[x/l,z/l]},A=i?d(a,p):d(p,b),B=i<n-1?d(p,b):A,x=A[0]+B[0],z=A[1]+B[1],l=Math.hypot(x,z)||1;p[4]=z/l;p[5]=-x/l;if(i)D+=Math.hypot(p[0]-a[0],p[2]-a[2])*100;p[8]=D} // 4,5: 왼쪽, 6,7: 왼쪽과 오른쪽 가장자리(음수면 트인 쪽), 8: 처음부터의 거리
-for(let i=0,c=null,K;i<n-1;i++){let p=P[i],q=P[i+1],u=(p[0]+q[0])/2,v=(p[2]+q[2])/2,k=Math.floor(u/2.5)+","+Math.floor(v/2.5);if(k!==K){let o=M.get(k);o||M.set(k,o={x:(Math.floor(u/2.5)+.5)*2.5,z:(Math.floor(v/2.5)+.5)*2.5,r:[],hi:0});o.r.push(c={k:kind,p:[p]});K=k}c.p.push(q);if(Math.max(p[1],q[1])>.012){M.get(k).hi=1;if(Math.min(p[1],q[1])>.012){let X=p[0]*100,Y=-p[2]*100,g=[X,Y,q[0]*100-X,-q[2]*100-Y];for(let h of new Set([0,.5,1].map(t=>Math.floor((X+g[2]*t)/50)*1e4+Math.floor((Y+g[3]*t)/50))))hi.has(h)?hi.get(h).push(g):hi.set(h,[g])}}}}});rlS2={M,hi}}
+for(let i=0,c=null,K;i<n-1;i++){let p=P[i],q=P[i+1],u=(p[0]+q[0])/2,v=(p[2]+q[2])/2,k=Math.floor(u/2.5)+","+Math.floor(v/2.5);if(k!==K){let o=M.get(k);o||M.set(k,o={x:(Math.floor(u/2.5)+.5)*2.5,z:(Math.floor(v/2.5)+.5)*2.5,r:[],hi:0});o.r.push(c={k:kind,p:[p]});K=k}c.p.push(q);if(Math.max(p[1],q[1])>.012){M.get(k).hi=1;if(Math.min(p[1],q[1])>.012){let X=p[0]*100,Y=-p[2]*100,g=[X,Y,q[0]*100-X,-q[2]*100-Y];for(let h of new Set([0,.5,1].map(t=>Math.floor((X+g[2]*t)/50)*1e4+Math.floor((Y+g[3]*t)/50))))hi.has(h)?hi.get(h).push(g):hi.set(h,[g])}}}}});rlS2={M,hi,C}}
 // 바닥 그림에서 고가로 올라간 옆 선로를 뺀다(땅 위의 것은 멀리서 볼 때 쓰므로 남긴다)
 function rlGs(t,ox,oy){let H=rlS2.hi,on=(X,Y)=>{let u=Math.floor(X/50),v=Math.floor(Y/50);for(let p=-1;p<2;p++)for(let q=-1;q<2;q++)for(let g of H.get((u+p)*1e4+v+q)||[]){let w=Math.max(0,Math.min(1,((X-g[0])*g[2]+(Y-g[1])*g[3])/(g[2]*g[2]+g[3]*g[3]||1)));if(Math.hypot(X-g[0]-g[2]*w,Y-g[1]-g[3]*w)<1)return!0}return!1};
 return t.replace(/\["l",0,[^\]]*\]/g,m=>{let r=JSON.parse(m),R=[],c=null,x=r[3],y=r[4],any=0;for(let i=5;i<r.length;i+=2){let L=Math.hypot(r[i],r[i+1]),n=Math.max(1,Math.ceil(L/300));for(let k=0;k<n;k++){let a=[Math.round(x+r[i]*k/n),Math.round(y+r[i+1]*k/n)],b=[Math.round(x+r[i]*(k+1)/n),Math.round(y+r[i+1]*(k+1)/n)];if(on(ox+(a[0]+b[0])/20,oy+(a[1]+b[1])/20)){any=1;c=null}else{if(!c)R.push(c=[a]);c.push(b)}}x+=r[i];y+=r[i+1]}if(!any)return m;
@@ -4562,14 +4562,14 @@ for(let{k,p:P}of o.r){for(let p of P)p[3]??=rlGd(p[0]*100,-p[2]*100,p[4],-p[5],2
 let T=[],lv=q=>H(q)<1.2?0:H(q)<3?1:2;for(let i=0;i<P.length-1;i++){let m=Math.max(lv(P[i]),lv(P[i+1])),c=T.at(-1);c&&c.m===m?c.r.push(P[i+1]):T.push({m,r:[P[i],P[i+1]]})}
 for(let{m,r}of T){let W=(f,c)=>rlSweep(b,r,f,c),L=q=>A(q[6]),R=q=>A(q[7]);
 if(k===1)W(q=>[[-2,0],[2,0]],K.con2);else if(k===2)W(q=>[[1.5,-.13],[-1.5,-.13]],[.36,.355,.34]);
-else if(m)W(q=>[[L(q),-.235],[-R(q),-.235]],K.bal);else{let I=v=>v>0?Math.min(1.65,v-.02):1.65;W(q=>[[I(q[6]),-.225],[-I(q[7]),-.225]],K.bal);for(let z of[1,-1]){let f=z>0?6:7;for(let i=1;i<r.length;i++){let g=[r[i-1],r[i]],op=g[0][f]<0||g[1][f]<0;rlSweep(b,g,q=>{let u=z*I(q[f]),v=op?z*Math.max(2.5,q[f]):z*A(q[f]),y=op?-H(q)-.02:-.24;return z>0?[[v,y],[u,-.225]]:[[u,-.225],[v,y]]},K.bal)}}}
-if(m)for(let s of[1,-1])for(let i=1;i<r.length;i++){let f=s>0?6:7,g=[r[i-1],r[i]];if(r[i-1][f]>0&&r[i][f]>0)continue;let w=q=>s*A(q[f]);rlSweep(b,g,q=>m===1?[[w(q)-s*.2,-.3],[w(q)-s*.2,.08],[w(q),.08],[w(q),-H(q)-.4]]:[[w(q)-s*.2,-.3],[w(q)-s*.2,.14],[w(q),.14],[w(q),-.8],[w(q)*.6,-1.35]],K.con);if(near&&m===2)for(let y of[.5,.9])rlSweep(b,g,q=>[[w(q)-s*.1,y],[w(q)-s*.1,y+.05]],K.mast)}
+else if(m)W(q=>[[L(q),-.235],[-R(q),-.235]],K.bal);else{let I=v=>v>0?Math.min(1.65,v-.02):1.65;W(q=>[[I(q[6]),-.225],[-I(q[7]),-.225]],K.bal);for(let z of[1,-1]){let f=z>0?6:7;for(let i=1;i<r.length;i++){let g=[r[i-1],r[i]],op=g[0][f]<0||g[1][f]<0;rlSweep(b,g,q=>{let u=z*I(q[f]),v=op?z*Math.max(2.5,q[f]):z*A(q[f]),y=op?-H(q)-.02-(q[9]||0):-.24;return z>0?[[v,y],[u,-.225]]:[[u,-.225],[v,y]]},K.bal)}}}
+if(m)for(let s of[1,-1])for(let i=1;i<r.length;i++){let f=s>0?6:7,g=[r[i-1],r[i]];if(r[i-1][f]>0&&r[i][f]>0)continue;let w=q=>s*A(q[f]);rlSweep(b,g,q=>m===1?[[w(q)-s*.2,-.3],[w(q)-s*.2,.08],[w(q),.08],[w(q),-H(q)-.4-(q[9]||0)]]:[[w(q)-s*.2,-.3],[w(q)-s*.2,.14],[w(q),.14],[w(q),-.8],[w(q)*.6,-1.35]],K.con);if(near&&m===2)for(let y of[.5,.9])rlSweep(b,g,q=>[[w(q)-s*.1,y],[w(q)-s*.1,y+.05]],K.mast)}
 if(m===2)W(q=>[[L(q),-1.3],[-R(q),-1.3]],K.con2)}
 // 레일
 if(k!==1)for(let s of[-.567,.567])if(near){S(q=>[[s-.033,-.005],[s+.033,-.005]],K.rail);for(let d of[-1,1])S(q=>[[s+d*.033,-.005],[s+d*.06,-.155]],K.web)}else S(q=>[[s-.06,-.01],[s+.06,-.01]],K.rail);
 for(let i=1;i<P.length;i++){let p=P[i-1],q=P[i],l=q[8]-p[8];if(l<.1)continue;let each=(d,f)=>{for(let x=Math.ceil(p[8]/d)*d;x<q[8];x+=d)f(mid(p,q,(x-p[8])/l),x)};
 if(near&&!k)each(.72,r=>{let t=[r[5]*.0012,-r[4]*.0012],V=(o,z)=>{let v=rlPt_(r,o,-.16);v[0]+=t[0]*z;v[2]+=t[1]*z;return v};rlQ(b,V(-1,-1),V(1,-1),V(1,1),V(-1,1),K.slp)});
-each(k===1?24:18,r=>{let h=H(r);if(h<3)return;rlBx(b,r,-.5,.5,-h-.6,-1.25,1,K.con)});
+each(k===1?24:18,r=>{let h=H(r);if(h<3)return;rlBx(b,r,-.5,.5,-h-.6-(r[9]||0),-1.25,1,K.con)});
 if(near&&!k){each(48,r=>{let s=r[6]<0?1:r[7]<0?-1:0;if(!s||H(r)>20)return;let w=s*(H(r)>1.2?A(s>0?r[6]:r[7])-.3:2.6);rlBx(b,r,w-.1,w+.1,-.5,6.9,.2,K.mast);rlBx(b,r,Math.min(w,-s*.3),Math.max(w,-s*.3),6.1,6.2,.1,K.mast)});for(let y of[5.1,5.95])wr.push(rlPt_(p,0,y),rlPt_(q,0,y))}}}
 return{b,w:wr}}
 // 보는 곳 둘레의 칸만 만든다. 시간이 넘치면 다음 화면에서 잇는다
@@ -4584,8 +4584,24 @@ for(let q of r)if(q.p.length>1)o.push({id:L.c,color:L.col,paths:[q.p],ug:q.u?1:0
 /* ---------- 높이 자료와 시간표가 온 뒤 ---------- */
 // 땅 높이. 땅 위 선로는 비탈에 자갈이 묻히지 않게 선로 폭에서 가장 높은 곳에 맞춘다(고가는 가운데 땅 그대로)
 function rlGd(x,y,nx,ny,w,h){let g=Dr(x/100,y/100),k=h<-.5?0:Math.min(1,Math.max(0,(3-h)/1.5));if(k)for(let o of[-w,-w/2,w/2,w])g+=Math.max(0,Dr((x+nx*o)/100,(y+ny*o)/100)-g)*k;return g/100}
+// 화면의 땅은 높이표(Dr)가 아니라 약 90m 간격으로 간추린 모형이다. 그 모형의 높이를 찾는 함수를 만든다(m)
+function rlMesh(){let t;on.traverse(m=>{if(m.name==="terrain"&&m.isMesh)t=m});let p=t?.geometry,I=p?.index?.array,A=p?.attributes.position.array;if(!I||!A)return null;let C=new Map;
+for(let i=0;i<I.length;i+=3){let a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,x1=Math.floor(Math.max(A[a],A[b],A[c])),z0=Math.floor(Math.min(A[a+2],A[b+2],A[c+2])),z1=Math.floor(Math.max(A[a+2],A[b+2],A[c+2]));for(let x=Math.floor(Math.min(A[a],A[b],A[c]));x<=x1;x++)for(let z=z0;z<=z1;z++){let k=x*1e3+z,q=C.get(k);q?q.push(i):C.set(k,[i])}}
+return(x,z)=>{let r=null;for(let i of C.get(Math.floor(x)*1e3+Math.floor(z))||[]){let a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,X=A[b]-A[a],Z=A[b+2]-A[a+2],U=A[c]-A[a],V=A[c+2]-A[a+2],D=X*V-Z*U;if(!D)continue;let p=x-A[a],q=z-A[a+2],s=(p*V-q*U)/D,t=(X*q-Z*p)/D;if(s>-1e-5&&t>-1e-5&&s+t<1.00001){let h=(A[a+1]+(A[b+1]-A[a+1])*s+(A[c+1]-A[a+1])*t)*100;if(r===null||h>r)r=h}}return r}}
+// 선로마다 땅 높이를 정한다. 땅 위 선로는 화면의 땅에 얹고, 고가는 닿을 때만 올린다. 고친 만큼(E)은 100m에 2m보다 급하지 않게 앞뒤로 잇는다
+function rlLand(){let mh=rlMesh(),E=[],g=[],id=new Map,run=[],dst=[],lo=[],low=new Map,mix=(a,b,t)=>a+(b-a)*Math.min(1,Math.max(0,t));
+let node=(x,y,nx,ny,w,h)=>{let k=Math.round(x*10)+","+Math.round(y*10)+","+(h<-.5?1:0),i=id.get(k),G=rlGd(x,y,nx,ny,w,h)*100,d=0,B=null;if(mh&&h>-2){let m=null,n=null;for(let o of[-w,0,w]){let v=mh((x+nx*o)/100,-(y+ny*o)/100);if(v===null)continue;if(m===null||v>m)m=v;if(n===null||v<n)n=v}if(m!==null){B=n;d=m-G;let u=Math.max(0,d-(h-.9)/1.5);d=h<0?mix(0,d,(h+2)/2):mix(d,u,(h-1.2)/.8)}}
+if(i===void 0){id.set(k,i=E.length);E.push(d);g.push(G);lo.push(B)}else{if(B!==null&&(lo[i]===null||B<lo[i]))lo[i]=B;let t=Math.max(g[i]+E[i],G+d);g[i]=Math.max(g[i],G);E[i]=t-g[i]}return i};
+for(let L of rlL){let n=L.x.length,r=[];for(let i=0;i<n;i++){let a=Math.max(0,i-1),b=Math.min(n-1,i+1),l=Math.hypot(L.x[b]-L.x[a],L.y[b]-L.y[a])||1;r.push(node(L.x[i],L.y[i],-(L.y[b]-L.y[a])/l,(L.x[b]-L.x[a])/l,L.w[i]+2.2,L.h[i]))}run.push(r);dst.push(r.map((_,i)=>i?Math.hypot(L.x[i]-L.x[i-1],L.y[i]-L.y[i-1])*.02:0))}
+for(let P of rlS2?.C||[]){run.push(P.map(p=>node(p[0]*100,-p[2]*100,p[4],-p[5],2.2,p[1]*100)));dst.push(P.map((p,i)=>i?(p[8]-P[i-1][8])*.02:0))}
+let ease=()=>{for(let it=0,ch=1;ch&&it<12;it++){ch=0;run.forEach((r,j)=>{let d=dst[j];for(let i=1;i<r.length;i++){let v=E[r[i-1]]-d[i];if(v>E[r[i]]+.01)E[r[i]]=v,ch=1}for(let i=r.length-1;i>0;i--){let v=E[r[i]]-d[i];if(v>E[r[i-1]]+.01)E[r[i-1]]=v,ch=1}})}};ease();
+// 낮은 옆 선로를 올려서 새 고가와의 틈이 좁아진 곳은 고가를 그만큼(1.5m까지) 올린다
+(rlS2?.C||[]).forEach((P,j)=>P.forEach((p,i)=>{if(p[1]>.02)return;let k=Math.floor(p[0]*5)+","+Math.floor(p[2]*5),v=[p,run[rlL.length+j][i]];low.has(k)?low.get(k).push(v):low.set(k,[v])}));
+let up=0;rlL.forEach((L,j)=>{for(let i=1;i<L.x.length-1;i++){let h=L.h[i];if(h<3||h>9)continue;let x=L.x[i]/100,z=-L.y[i]/100,X=Math.floor(x*5),Z=Math.floor(z*5),dx=L.x[i+1]-L.x[i-1],dy=L.y[i+1]-L.y[i-1],l=Math.hypot(dx,dy)||1,k=run[j][i],y=(g[k]+E[k])*1.5+h,t=0;for(let u=-1;u<2;u++)for(let v=-1;v<2;v++)for(let[p,q]of low.get((X+u)+","+(Z+v))||[]){if(Math.hypot(p[0]-x,p[2]-z)>.13||Math.abs(p[4]*-dy/l+p[5]*-dx/l)>.985)continue;let d=y-(g[q]+E[q])*1.5-p[1]*100;if(d>2.5&&d<4.7)t=Math.max(t,4.7-d)}if(t){E[k]+=Math.min(1,t/1.5);up=1}}});if(up)ease();
+let F=k=>lo[k]===null?0:Math.max(0,(g[k]+E[k]-lo[k])*1.5);
+rlL.forEach((L,j)=>{L.F=new Float64Array(L.x.length);run[j].forEach((k,i)=>{L.G[i]=(g[k]+E[k])/100;L.F[i]=L.h[i]>-.5?F(k):0})});(rlS2?.C||[]).forEach((P,j)=>run[rlL.length+j].forEach((k,i)=>{P[i][3]=(g[k]+E[k])/100;P[i][9]=F(k)}))}
 async function rlInit(){if(!rlOK||rlSt.i||!Mr||!gt)return;rlSt.i=1;
-for(let L of rlL){let n=L.x.length;for(let i=0;i<n;i++){let a=Math.max(0,i-1),b=Math.min(n-1,i+1),l=Math.hypot(L.x[b]-L.x[a],L.y[b]-L.y[a])||1;L.G[i]=rlGd(L.x[i],L.y[i],-(L.y[b]-L.y[a])/l,(L.x[b]-L.x[a])/l,L.w[i]+2.2,L.h[i])}}
+let t0=performance.now();rlLand();rlSt.land=performance.now()-t0;
 // 땅속 노선 선(멀리서 볼 때). 세로 위치가 실제 깊이 차례를 따른다
 for(let L of rlL){let P=[],f=()=>{if(P.length>1){let m=br(P,L.col,Pt?2:2.6,{lift:0,dt:!1,ro:4});m.userData.ug=1;rlU.ln.push(m);rlU.s.add(m)}P=[]};for(let i=0;i<L.x.length;i+=3)L.h[i]<.5?P.push([L.x[i]/100,L.y[i]/100,L.G[i]*100+L.h[i]]):f();f()}
 rlFleet();rlPanel();
@@ -4676,13 +4692,13 @@ function rlPut(F,k,M,b,c,s){let f=F[k];if(f.n>=f.N)return!1;let i=f.n++;M.toArra
 var rlK={con:[.50,.49,.46],con2:[.40,.395,.375],bal:[.235,.205,.175],slp:[.43,.42,.39],rail:[.46,.44,.42],web:[.2,.115,.075],yel:[.86,.56,.03],plat:[.50,.50,.48],wht:[.85,.85,.83],roof:[.42,.47,.47],roofu:[.30,.34,.34],col:[.33,.41,.36],mast:[.36,.38,.38],wire:[.08,.07,.065],lit:[1,.96,.86],dark:[.02,.022,.026]};
 // 선로 가운데에서 한쪽 선로까지의 거리(m). 섬식 역에서는 벌어진다
 function rlTw(L,i){let n=L.x.length;if(L.lp)i=(i%(n-1)+n-1)%(n-1);let k=Math.min(n-2,Math.max(0,Math.floor(i))),t=Math.min(1,Math.max(0,i-k));return L.w[k]+(L.w[k+1]-L.w[k])*t}
-function rlSec(L,i,st){let r=rlAt(L,i,0,[]);r[7]=i;r[8]=rlTw(L,i);return r}
+function rlSec(L,i,st){let r=rlAt(L,i,0,[]);r[7]=i;r[8]=rlTw(L,i);r[9]=L.F?.[Math.max(0,Math.min(L.x.length-1,Math.round(i)))]||0;return r}
 var rlPt_=(r,o,y)=>[r[0]+r[4]*o/100,r[1]+y/100,r[2]+r[5]*o/100,r[3]];
 function rlSweep(b,R,prof,c,a){for(let i=0;i<R.length-1;i++){let A=prof(R[i]),B=prof(R[i+1]);for(let k=0;k<A.length-1;k++)rlQ(b,rlPt_(R[i],...A[k]),rlPt_(R[i+1],...B[k]),rlPt_(R[i+1],...B[k+1]),rlPt_(R[i],...A[k+1]),c,a)}}
 function rlBx(b,r,o0,o1,y0,y1,l,c,a){let t=[r[5],-r[4]],q=(o,y,z)=>{let p=rlPt_(r,o,y);p[0]+=t[0]*z/100;p[2]+=t[1]*z/100;return p},h=l/2;for(let o of[o0,o1])rlQ(b,q(o,y0,-h),q(o,y0,h),q(o,y1,h),q(o,y1,-h),c,a);for(let y of[y0,y1])rlQ(b,q(o0,y,-h),q(o1,y,-h),q(o1,y,h),q(o0,y,h),c,a);for(let z of[-h,h])rlQ(b,q(o0,y0,z),q(o1,y0,z),q(o1,y1,z),q(o0,y1,z),c,a)}
 // 구간 하나. near면 침목, 레일, 전선까지
 function rlChunk(L,k,near,ug){let n=L.x.length-1,i0=k*32,i1=Math.min(n,i0+32),sub=near?4:1,b=rlGeo(),sh=rlGeo(),K=rlK,R=[],wr=[];if(i1<=i0)return null;
-let ex=L.lp?0:Math.ceil((L.n*L.l/2+10)/L.ds); // 종점: 전철 절반만큼 선로와 굴을 더 잇는다
+let ex=L.lp||L.c==="-"?0:Math.ceil((L.n*L.l/2+10)/L.ds); // 종점: 전철 절반만큼 선로와 굴을 더 잇는다
 for(let i=(i0?i0:-ex)*sub;i<=(i1<n?i1:n+ex)*sub;i++)R.push(rlSec(L,i/sub));
 let gf=i=>L.gf[Math.max(0,Math.min(n,Math.floor(i+1e-6)))],runs=(f)=>{let o=[],c=null;for(let i=0;i<R.length;i++){let s=L.sh[Math.max(0,Math.min(n,Math.floor(R[i][7]+1e-6)))]?0:f(R[i][1]*100,R[i]);if(s)s+=10*gf(R[i][7]);if(c&&c.m===s){c.r.push(R[i])}else{c&&c.r.push(R[i]);c={m:s,r:[R[i]]};o.push(c)}}return o.filter(c=>c.m&&c.r.length>1)},
 T=[1,-1],X=(q,o)=>o<0?o-q[8]+1.9:o+q[8]-1.9,
@@ -4695,13 +4711,13 @@ if(!ug){
 for(let c of runs(h=>h<-3.2?0:h<.3?1:h<3?2:3)){let r=c.r,G=Math.floor(c.m/10);c.m%=10;track(r);
 if(L.k==="rail"){if(G>1)for(let t of T)rlSweep(b,r,q=>[[t*(q[8]-1.75),-.215],[t*(q[8]+1.4),-.215],[t*(q[8]+2.1),-.26]],K.bal);else rlSweep(b,r,q=>[[X(q,-4),-.26],[X(q,-3.3),-.2],[X(q,3.3),-.2],[X(q,4),-.26]],K.bal)}
 if(G===1)continue;
-if(c.m===2&&L.k!=="mono"){rlSweep(b,r,q=>[[X(q,-4.2),-q[1]*100-.4],[X(q,-4.2),-.12],[X(q,-4),-.12],[X(q,-4),-.3]],K.con);rlSweep(b,r,q=>[[X(q,4.2),-q[1]*100-.4],[X(q,4.2),-.12],[X(q,4),-.12],[X(q,4),-.3]],K.con)}
+if(c.m===2&&L.k!=="mono"){rlSweep(b,r,q=>[[X(q,-4.2),-q[1]*100-.4-q[9]],[X(q,-4.2),-.12],[X(q,-4),-.12],[X(q,-4),-.3]],K.con);rlSweep(b,r,q=>[[X(q,4.2),-q[1]*100-.4-q[9]],[X(q,4.2),-.12],[X(q,4),-.12],[X(q,4),-.3]],K.con)}
 if(c.m===3&&L.k!=="mono"){let w=L.k==="agt"?3.75:4.55;rlSweep(b,r,q=>[[X(q,-w),G===3?-.27:.12],[X(q,-w),-.75],[X(q,-2.6),-1.35],[X(q,2.6),-1.35],[X(q,w),-.75],[X(q,w),G===3?-.27:.12]],K.con);if(G!==3)for(let s of[-1,1]){rlSweep(b,r,q=>[[X(q,s*w),.12],[X(q,s*(w-.18)),.12],[X(q,s*(w-.18)),-.3]],K.con2);if(near)for(let y of[.5,.88])rlSweep(b,r,q=>{let u=X(q,s*(w-.09));return[[u-.02,y],[u+.02,y],[u+.02,y+.045],[u-.02,y+.045],[u-.02,y]]},K.mast)}rlSweep(b,r,q=>[[X(q,-w),-.27],[X(q,w),-.27]],K.con2)}}
 // 땅으로 내려가는 콘크리트 굴과 입구
 for(let c of runs(h=>h<.45&&h>-6.3?1:0)){rlSweep(b,c.r,q=>[[X(q,-4.9),-1.5],[X(q,-4.9),5.7],[X(q,4.9),5.7],[X(q,4.9),-1.5]],K.con);rlSweep(b,c.r,q=>[[X(q,-4.5),-1],[X(q,-4.5),5.3],[X(q,4.5),5.3],[X(q,4.5),-1]],K.con2)}
 for(let i=1;i<R.length;i++){let a=R[i-1][1]*100,c=R[i][1]*100;if((a-.45)*(c-.45)<0&&!L.sh[Math.max(0,Math.min(n,Math.floor(R[i][7])))]){let q=a<.45?R[i-1]:R[i];rlBx(b,q,X(q,-5.3),X(q,-4.4),-1.5,6.2,.7,K.con);rlBx(b,q,X(q,4.4),X(q,5.3),-1.5,6.2,.7,K.con);rlBx(b,q,X(q,-5.3),X(q,5.3),5.2,6.6,.7,K.con)}}
 for(let i=i0;i<i1;i++){let h=L.h[i];if(L.sh[i]||L.gf[i]===1)continue;
-if(h>=3){let q=rlSec(L,i);if(L.k==="mono"){if(!(i%1)){rlBx(b,q,-.6,.6,-h-.5,-2.4,1.1,K.con);rlBx(b,q,X(q,-2.6),X(q,2.6),-2.4,-1.5,1.1,K.con)}}else if(L.k==="agt"){rlBx(b,q,-.9,.9,-h-.5,-2.2,1.5,K.con);rlBx(b,q,X(q,-3),X(q,3),-2.2,-1.3,1.5,K.con)}else for(let t of q[8]>9?[-2.6,0,2.6]:[-2.6,2.6]){rlBx(b,q,X(q,t)-.55,X(q,t)+.55,-h-.5,-1.3,1.1,K.con);t<0&&rlBx(b,q,X(q,-3.4),X(q,3.4),-1.9,-1.3,1.2,K.con2)}}
+if(h>=3){let q=rlSec(L,i);if(L.k==="mono"){if(!(i%1)){rlBx(b,q,-.6,.6,-h-.5-q[9],-2.4,1.1,K.con);rlBx(b,q,X(q,-2.6),X(q,2.6),-2.4,-1.5,1.1,K.con)}}else if(L.k==="agt"){rlBx(b,q,-.9,.9,-h-.5-q[9],-2.2,1.5,K.con);rlBx(b,q,X(q,-3),X(q,3),-2.2,-1.3,1.5,K.con)}else for(let t of q[8]>9?[-2.6,0,2.6]:[-2.6,2.6]){rlBx(b,q,X(q,t)-.55,X(q,t)+.55,-h-.5-q[9],-1.3,1.1,K.con);t<0&&rlBx(b,q,X(q,-3.4),X(q,3.4),-1.9,-1.3,1.2,K.con2)}}
 if(near&&h>.3&&L.k==="rail"&&!/^(G|M)$/.test(L.c)&&i%3===0){let q=rlSec(L,i);for(let s of[-4.35,4.35])rlBx(b,q,X(q,s)-.11,X(q,s)+.11,-.5,7,.22,K.mast);rlBx(b,q,X(q,-4.4),X(q,4.4),6.5,6.62,.12,K.mast);rlBx(b,q,X(q,-4.4),X(q,4.4),6.9,7,.12,K.mast);for(let t of T){rlBx(b,q,t*q[8]-.03,t*q[8]+.03,5.95,6.5,.06,K.mast)}}}
 if(near&&L.k==="rail"&&!/^(G|M)$/.test(L.c))for(let c of runs(h=>h>.3?1:0))for(let t of T)for(let y of[5.1,5.95])for(let i=1;i<c.r.length;i++)for(let q of[c.r[i-1],c.r[i]])wr.push(rlPt_(q,t*q[8],y)); // 전차선은 1픽셀 선이라 멀어도 끊기지 않는다
 }else for(let c of runs(h=>h<.45?1:0)){track(c.r);rlSweep(b,c.r,q=>[[X(q,-4),-.3],[X(q,4),-.3]],[.3,.31,.33]);rlSweep(sh,c.r,q=>[[X(q,-4.3),-.4],[X(q,-4.3),3.6],[X(q,-3.2),4.9],[X(q,3.2),4.9],[X(q,4.3),3.6],[X(q,4.3),-.4],[X(q,-4.3),-.4]],L.c1)}
