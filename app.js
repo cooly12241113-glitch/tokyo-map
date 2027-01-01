@@ -4391,7 +4391,7 @@ o.m.updateWorldMatrix(!0,!1);nwV.setFromMatrixPosition(o.m.matrixWorld);let s=o.
 l=nwC[o.k].near&&!Pt&&!Ft.lite&&d<(o.lv==="near"?3.4:3)?"near":d<(o.lv==="far"?18:20)?"mid":"far";if(l==="near"&&!o.g.near){nwGet(o,"near");l="mid"}
 if(l!==o.lv){o.lv||o.c.geometry.setIndex(o.cut);o.lv=l;o.m.geometry=o.g[l];o.m.visible=!0;za=!0}}}
 /* 하라주쿠: 메이지 신궁, 하라카도, 다케시타도리. 새 모델을 다 받았을 때만 옛 건물을 뺀다 */
-var hjC={meiji:{o:[-72.7,20.3],r:1.2,n:4.2,f:60},harakado:{o:[-68.1,12.02],r:.4,n:4,f:60},takeshita:{o:[-68,14.9],r:1.9,n:3.2,f:22},kabuki:{o:[-71.78,42.58],r:.3,n:6,f:1e9}},hjL=[],hjOK=!1,hjP=null,hjM=null,hjD=null,hjV=null,
+var hjC={meiji:{o:[-72.7,20.3],r:1.2,n:4.2,f:60},harakado:{o:[-68.1,12.02],r:.4,n:4,f:60},takeshita:{o:[-68,14.9],r:1.9,n:3.2,f:22},kabuki:{o:[-71.78,42.58],r:.3,n:6,f:1e9},liberty:{o:[-7.37,-32.885],r:.06,n:2.6,f:26}},hjL=[],hjOK=!1,hjP=null,hjM=null,hjD=null,hjV=null,
 hjZ=[[[-73.37,19.3],[-71.99,19.3],[-71.99,21.48],[-73.37,21.48]],[[-67.6877,12.1266],[-68.224,12.4257],[-68.5051,11.9219],[-67.9688,11.6228]]];
 function hjIn(x,y,k){for(let i=k||0;i<(k===void 0?hjZ.length:k+1);i++){let P=hjZ[i],c=!1;for(let a=0,b=P.length-1;a<P.length;b=a++)if(P[a][1]>y!==P[b][1]>y&&x<(P[b][0]-P[a][0])*(y-P[a][1])/(P[b][1]-P[a][1])+P[a][0])c=!c;if(c)return!0}return!1}
 async function hjGeo(k){let r=await fetch(`model/hj_${k}.bin`);if(!r.ok)throw Error(r.status);let b=await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(),[n,m]=new Uint32Array(b,0,2),[ox,oy]=new Int32Array(b,8,2),q=new Int16Array(b,16,n*4),c=new Uint8Array(b,16+n*8,n*4),d=new Int8Array(b,16+n*12,n*3),I=new Int32Array(b,16+n*15+3&-4,m),
@@ -4402,7 +4402,9 @@ function hjGo(){hjP=Promise.race([Promise.all(Object.keys(hjC).map(k=>hjGeo(k+"_
 async function hjPre(){let G=await hjP;if(!G)return;let v=s=>{s.uniforms.uT=Be.uT;s.uniforms.uB=Be.uB;s.vertexShader=(s.vertexShader.includes("uniform float uT")?"":"uniform float uT,uB;")+"attribute float aG;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\ntransformed.y=transformed.y*uB+aG*uT;")};
 hjM=py();let f=hjM.onBeforeCompile;hjM.onBeforeCompile=s=>{f(s);v(s)};hjM.customProgramCacheKey=()=>"hj";hjM.polygonOffset=!0;hjM.polygonOffsetFactor=hjM.polygonOffsetUnits=-2;hjD=new ue.MeshDepthMaterial({depthPacking:ue.RGBADepthPacking});hjD.onBeforeCompile=v;hjD.customProgramCacheKey=()=>"hjd";
 Object.keys(hjC).forEach((k,i)=>{let m=new ue.Mesh(G[i],hjM);m.customDepthMaterial=hjD;m.castShadow=m.receiveShadow=!0;m.frustumCulled=!1;on.add(m);hjL.push({k,m,mid:G[i],near:null,w:0,bad:0,lv:"mid"})});hjOK=!0;
-let o=globalThis.stNo;globalThis.stNo=p=>hjIn(p[0],p[1])||!!o?.(p)}
+let o=globalThis.stNo;globalThis.stNo=p=>hjIn(p[0],p[1])||hjLb(p[0],-p[1])||!!o?.(p)}
+/* 여신상 둘레 17m와 정면 시야(45m)에는 공원 나무를 심지 않는다 */
+function hjLb(x,z){if(!hjOK)return!1;x+=7.37;z-=32.885;let d=Math.hypot(x,z);return d<.17||d<.45&&(x*.5+z*.866)/d>.82}
 /* 옛 건물 빼기: 세 점이 모두 신궁 구역 안에 있거나, 옛 하라카도 건물의 네 모서리인 면만(옆 건물은 그대로) */
 var hjK=[[-68.1907,12.4202],[-68.496,11.922],[-68.0035,11.6207],[-67.699,12.1194],
 // 옛 가부키초 타워: 받침과 기둥
@@ -4445,7 +4447,7 @@ function hqE(x,n){let{h,gw,gh,X}=hqG,a=Math.min(gw-1.001,Math.max(0,x-X[0])),b=M
 function hqT(s,e,mv){let ok=!Ft.lite&&Ft.lv<4&&e<62;if(hqM)hqM.visible=ok;if(!ok||mv&&hqK)return;if(!hqG)hqInit();if(!hqM)return;
 let st=Math.max(1,e*.18),lg=Math.round(Math.log(Math.max(5,e))*4)/4,key=[Math.round(s.x/st),Math.round(s.z/st),lg,Ft.lv].join();if(key===hqK)return;hqK=key;
 let E=Math.exp(lg),cell=Math.max(.115,E*.0082)*[1,1.15,1.35,1.7][Ft.lv]*(Pt?1.5:1),R=E*1.55+3,{m,W,H,X}=hqG,o=[],hs=(a,b,k)=>{let z=Math.sin(a*127.1+b*311.7+k*74.7)*43758.5453;return z-Math.floor(z)};
-for(let i=Math.floor((s.x-R)/cell);i<=(s.x+R)/cell;i++)for(let j=Math.floor((s.z-R)/cell);j<=(s.z+R)/cell;j++){let x=(i+.15+.7*hs(i,j,1))*cell,z=(j+.15+.7*hs(i,j,2))*cell,d=Math.hypot(x-s.x,z-s.z);if(d>R)continue;
+for(let i=Math.floor((s.x-R)/cell);i<=(s.x+R)/cell;i++)for(let j=Math.floor((s.z-R)/cell);j<=(s.z+R)/cell;j++){let x=(i+.15+.7*hs(i,j,1))*cell,z=(j+.15+.7*hs(i,j,2))*cell,d=Math.hypot(x-s.x,z-s.z);if(d>R||hjLb(x,z))continue;
 let u=((x-X[0])/(X[2]-X[0])*W)|0,v=((-z-X[1])/(X[3]-X[1])*H)|0;if(u<1||v<1||u>=W-1||v>=H-1)continue;let k=m[v*W+u];if(!k||!m[v*W+u-1]||!m[v*W+u+1]||!m[v*W-W+u]||!m[v*W+W+u])continue;if(hs(i,j,3)<[0,.05,.40,.97][k])o.push([d,x,z,i,j])}
 if(o.length>hqN)o.sort((a,b)=>a[0]-b[0]),o.length=hqN;
 let M=new ue.Matrix4,Q=new ue.Quaternion,p=new ue.Vector3,S=new ue.Vector3,C=new ue.Color,Y=new ue.Vector3(0,1,0),I=hqM.geometry.attributes.iE,pal=["#5b7344","#647c49","#506941","#6c7d4c","#6a794b","#556e48","#7b774f"];
