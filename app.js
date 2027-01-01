@@ -4391,10 +4391,12 @@ o.m.updateWorldMatrix(!0,!1);nwV.setFromMatrixPosition(o.m.matrixWorld);let s=o.
 l=nwC[o.k].near&&!Pt&&!Ft.lite&&d<(o.lv==="near"?3.4:3)?"near":d<(o.lv==="far"?18:20)?"mid":"far";if(l==="near"&&!o.g.near){nwGet(o,"near");l="mid"}
 if(l!==o.lv){o.lv||o.c.geometry.setIndex(o.cut);o.lv=l;o.m.geometry=o.g[l];o.m.visible=!0;za=!0}}}
 /* 하라주쿠: 메이지 신궁, 하라카도, 다케시타도리. 새 모델을 다 받았을 때만 옛 건물을 뺀다 */
-var hjC={meiji:{o:[-72.7,20.3],r:1.2,n:4.2,f:60},harakado:{o:[-68.1,12.02],r:.4,n:4,f:60},takeshita:{o:[-68,14.9],r:1.9,n:3.2,f:22},kabuki:{o:[-71.78,42.58],r:.3,n:6,f:1e9},liberty:{o:[-7.37,-32.885],r:.06,n:2.6,f:26},senkyaku:{o:[3,-13.05],r:.9,n:3.8,f:1e9}},hjL=[],hjOK=!1,hjP=null,hjM=null,hjD=null,hjV=null,
+var hjC={meiji:{o:[-72.7,20.3],r:1.2,n:4.2,f:60},harakado:{o:[-68.1,12.02],r:.4,n:4,f:60},takeshita:{o:[-68,14.9],r:1.9,n:3.2,f:22},kabuki:{o:[-71.78,42.58],r:.3,n:6,f:1e9},liberty:{o:[-7.37,-32.885],r:.06,n:2.6,f:26},senkyaku:{o:[3,-13.05],r:.9,n:3.8,f:1e9},gigo:{o:[-58.81,79.87],r:.25,n:4,f:1e9}},hjL=[],hjOK=!1,hjP=null,hjM=null,hjD=null,hjV=null,
 hjZ=[[[-73.37,19.3],[-71.99,19.3],[-71.99,21.48],[-73.37,21.48]],[[-67.6877,12.1266],[-68.224,12.4257],[-68.5051,11.9219],[-67.9688,11.6228]],
 // 센캬쿠반라이: 온천동, 먹거리동과 앞 보도
-[[2.2222,-12.884],[2.491,-13.217],[3.081,-12.744],[2.771,-12.361]],[[3.932,-13.644],[3.163,-12.72],[2.742,-13.01],[3.549,-13.96]]];
+[[2.2222,-12.884],[2.491,-13.217],[3.081,-12.744],[2.771,-12.361]],[[3.932,-13.644],[3.163,-12.72],[2.742,-13.01],[3.549,-13.96]],
+// 이케부쿠로 GiGO 총본점 건물
+[[-58.959,79.95],[-58.837,79.613],[-58.662,79.674],[-58.66,79.767],[-58.667,79.898],[-58.73,80.106],[-58.929,80.029]]];
 function hjIn(x,y,k){for(let i=k||0;i<(k===void 0?hjZ.length:k+1);i++){let P=hjZ[i],c=!1;for(let a=0,b=P.length-1;a<P.length;b=a++)if(P[a][1]>y!==P[b][1]>y&&x<(P[b][0]-P[a][0])*(y-P[a][1])/(P[b][1]-P[a][1])+P[a][0])c=!c;if(c)return!0}return!1}
 async function hjGeo(k){let r=await fetch(`model/hj_${k}.bin`);if(!r.ok)throw Error(r.status);let b=await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(),[n,m]=new Uint32Array(b,0,2),[ox,oy]=new Int32Array(b,8,2),q=new Int16Array(b,16,n*4),c=new Uint8Array(b,16+n*8,n*4),d=new Int8Array(b,16+n*12,n*3),I=new Int32Array(b,16+n*15+3&-4,m),
 p=new Float32Array(n*3),g=new Float32Array(n),C=new Uint16Array(n*4),N=new Int8Array(n*4),T=Float32Array.from({length:256},(_,i)=>(i/=255,i<.04045?i/12.92:((i+.055)/1.055)**2.4)*65535);
@@ -4413,7 +4415,9 @@ var hjK=[[-68.1907,12.4202],[-68.496,11.922],[-68.0035,11.6207],[-67.699,12.1194
 // 옛 가부키초 타워: 받침과 기둥
 [-72.0913,42.2041],[-72.0044,42.1792],[-71.6523,42.1904],[-71.4717,42.834],[-71.9155,42.959],[-72.0967,42.3149],[-71.9985,42.5361],[-71.9546,42.3188],[-71.7837,42.2754],[-71.7603,42.2896],[-71.6519,42.6821],[-71.6855,42.8789],[-71.8564,42.9194],[-71.8921,42.8989],
 // 옛 온천동 상자
-[2.1812,-12.834],[2.4927,-13.2192],[3.0806,-12.7437],[2.7695,-12.3584]];
+[2.1812,-12.834],[2.4927,-13.2192],[3.0806,-12.7437],[2.7695,-12.3584],
+// 옛 GiGO 자리 상자
+[-58.9829,80.0186],[-58.7305,80.1064],[-58.8413,79.6113],[-58.5889,79.6992]];
 /* 새 건물을 건물 목록에 올린다: 간판, 이름표, 눌렀을 때의 가게 목록이 이것을 쓴다. hj는 간판을 걸 벽 [x,z,바깥nx,nz,폭,{h:벽 높이,y:간판 밑 높이,w:최대 폭}] */
 var hjR=!1;
 function hjReg(){if(hjR)return;hjR=!0;let c=Math.cos(.09076),n=Math.sin(.09076),L=[],
@@ -4429,13 +4433,15 @@ add(-68.0973,12.0201,.5768,.5847,.365,.239,-.5485,[H(37.4,0,0,-1,.138,.27),H(-6.
 // 가부키초 타워: 받침 벽의 빈 벽돌 자리. 광장 쪽은 대형 화면과 아치 사이 기둥
 let K=(a,b,s,l)=>{let dx=b[0]-a[0],dy=b[1]-a[1],q=Math.hypot(dx,dy);dx/=q;dy/=q;return[a[0]+dx*s+dy*.003,-(a[1]+dy*s-dx*.003),dy,dx,l,{h:.205,v:1}]},A=[-71.652,42.218],B=[-71.478,42.81],C=[-71.5,42.842],D=[-71.908,42.935],E=[-71.927,42.917],F=[-72.059,42.448];
 add(-71.784,42.5746,.46,.668,2.25,.322,-.2745,[K(A,B,.358,.094),K(C,D,.209,.15),K(E,F,.243,.15),K([-72.004,42.289],[-71.867,42.276],.07,.13)]);
+// 이케부쿠로 GiGO: 2~4층 벽. 입구와 대형 화면이 있는 모서리면은 비운다
+{let G=(a,b,s,l)=>{let w=K(a,b,s,l);w[0]+=w[2]*.004;w[1]+=w[3]*.004;w[5]={h:.18,y:.058,v:1};return w};add(-58.8,79.86,.24,.4,.476,.307,.3458,[G([-58.959,79.95],[-58.837,79.613],.18,.3),G([-58.73,80.106],[-58.929,80.029],.1065,.19)])}
 // 센캬쿠반라이: 먹거리동은 2층 데크 앞판과 뒷벽, 온천동은 흰 벽. X는 남동 끝에서 북서로, Y는 안쪽으로(m)
 let Q=(X,Y)=>[3.863+(-.6391*X-.7691*Y)/100,13.702+(-.7691*X+.6391*Y)/100];
 add(3.319,-13.361,1.2,.403,.16,.006,-.8777,[[...Q(57,-.15),.7691,-.6391,.72,{r:6,y:.0525,w:.105}],[...Q(60,40.5),-.7691,.6391,1,{r:5,y:.05,w:.105}],[...Q(-.15,11),.6391,.7691,.2,{r:2,y:.05,w:.09}]]);
 add(2.631,-12.7888,.4951,.7562,.43,.006,-.8916,[[2.491+.2*.78,13.217-.2*.6257,.6257,.78,.3,{h:.3,y:.2}]]);
 // 옛 지도에는 온천동만 있어 먹거리동 가게가 그쪽에 붙는다. 만요 클럽 것이 아니면 먹거리동으로 돌린다
 let fd=L.at(-2);fd.tp=.29;L.at(-1).sw=p=>/만요|온천|족욕|万葉/.test(p.k+p.n)?0:fd;w0(L)}
-function hjCut(s){if(!hjOK)return;hjReg();s.updateWorldMatrix(!0,!0);let b=new ue.Box3,v=new ue.Vector3;s.traverse(m=>{if(!m.isMesh||!m.geometry.index)return;let g=m.geometry,p=g.attributes.position,ix=g.index.array;g.computeBoundingBox();b.copy(g.boundingBox).applyMatrix4(m.matrixWorld);if((b.max.x<-73.4||b.min.x>-67.6||b.max.z<-21.5||b.min.z>-11.6)&&(b.max.x<-72.1||b.min.x>-71.4||b.max.z<-43||b.min.z>-42.1)&&(b.max.x<2.1||b.min.x>3.1||b.max.z<12.3||b.min.z>13.3))return;
+function hjCut(s){if(!hjOK)return;hjReg();s.updateWorldMatrix(!0,!0);let b=new ue.Box3,v=new ue.Vector3;s.traverse(m=>{if(!m.isMesh||!m.geometry.index)return;let g=m.geometry,p=g.attributes.position,ix=g.index.array;g.computeBoundingBox();b.copy(g.boundingBox).applyMatrix4(m.matrixWorld);if((b.max.x<-73.4||b.min.x>-67.6||b.max.z<-21.5||b.min.z>-11.6)&&(b.max.x<-72.1||b.min.x>-71.4||b.max.z<-43||b.min.z>-42.1)&&(b.max.x<2.1||b.min.x>3.1||b.max.z<12.3||b.min.z>13.3)&&(b.max.x<-59||b.min.x>-58.5||b.max.z<-80.2||b.min.z>-79.6))return;
 let h=new Uint8Array(p.count);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);h[i]=hjIn(v.x,-v.z,0)?1:hjK.some(k=>Math.hypot(k[0]-v.x,k[1]+v.z)<.012)?2:0}let o=[];for(let i=0;i<ix.length;i+=3){let a=h[ix[i]];a&&a===h[ix[i+1]]&&a===h[ix[i+2]]||o.push(ix[i],ix[i+1],ix[i+2])}if(o.length<ix.length)g.setIndex(new ue.BufferAttribute(new ix.constructor(o),1))})}
 function hjUp(){if(!hjOK)return;let c=ft.position,L=Va.torii;if(L){let v=Math.hypot(c.x+72.7,c.y,c.z+20.3)>(L.visible?22:24);if(v!==L.visible){L.visible=v;za=!0}} // 멀리서 찾는 표식은 가까이에서 숨긴다
 for(let o of hjL){let q=hjC[o.k],d=Math.max(0,Math.hypot(c.x-q.o[0],c.y,c.z+q.o[1])-q.r),s=Pt?.6:1,w=!Ft.lite&&d<q.n*s*(o.lv==="near"?1.15:1)?"near":"mid",v=d<q.f;
@@ -4538,7 +4544,7 @@ let gi=rest.findIndex(p=>p.f===1);if(gi<0)gi=rest.findIndex(p=>!p.f);if(gi>=0&&o
 // 세로 간판: 짧은 이름 하나를 벽 모서리에
 let vi=H>.13*uB?rest.findIndex(p=>p.q>1&&[...(p.k||p.n)].length<=9):-1;if(vi>=0&&out.length<shN){let p=rest.splice(vi,1)[0],w=Math.min(W*1.25,H*.62),sd=w*K,o=F/2-sd/2;out.push({...at(o,.02),t:p.k||p.n,c:shCol[p.c],p,y:gy+Math.max(H*.58,.06*uB+w/2),w,dp:.018,vt:1})}
 // 나머지: 층별 안내 간판
-let w=Math.min(W*.92,hj.v?F-(vi<0?0:Math.min(W*1.25,H*.62)*K+.004):F*.72),h=w*K,free0=H-.075*uB,cap=Math.max(0,Math.min(5,Math.floor(free0/h))),q=rest.slice(0,cap).sort((a,b)=>(b.f||1)-(a.f||1)),y0=gy+Math.max(.07*uB+h/2,Math.min(H-h*q.length+h/2-.012,H*.42));
+let w=Math.min(W*.92,hj.v?F-(vi<0?0:Math.min(W*1.25,H*.62)*K+.004):F*.72),h=w*K,lo=hj.v&&hj.y?hj.y*uB+Math.min(F,Math.max(.07,W*.9))*K+.004:0,free0=H-(lo||.075*uB),cap=Math.max(0,Math.min(5,Math.floor(free0/h))),q=rest.slice(0,cap).sort((a,b)=>(b.f||1)-(a.f||1)),y0=gy+Math.max((lo||.07*uB)+h/2,Math.min(H-h*q.length+h/2-.012,H*.42));
 q.forEach((p,i)=>{if(out.length<shN)out.push({...at(-(F-w)/2,.01),t:p.k||p.n,f:p.f,c:shCol[p.c],p,y:y0+(q.length-1-i)*h,w,dp:.008})})}
 let c=shC.getContext("2d"),CH=shC.height;c.clearRect(0,0,2048,CH);shSN=shGN=0;c.textBaseline="middle";shG=out;
 out.forEach((o,i)=>{let x=i%4*512,y=(i>>2)*93,night=Be.uN.value,br=o.p&&shBr.find(b=>b[0]===o.p.k);c.fillStyle=br?br[1]:o.c;c.beginPath();c.roundRect(x+3,y+3,506,87,o.r?40:10);c.fill();{let g=c.createLinearGradient(0,y,0,y+93);g.addColorStop(0,"rgba(255,255,255,.20)");g.addColorStop(.5,"rgba(255,255,255,0)");g.addColorStop(1,"rgba(0,0,0,.18)");c.fillStyle=g;c.fill()}c.strokeStyle=o.fg?"#fff6d8":"rgba(255,255,255,.8)";c.lineWidth=o.fg?6:3;c.stroke();let l=x+22,aw=468;if(o.f){c.font="600 34px 'IBM Plex Sans KR',sans-serif";let s=o.f<0?"B"+-o.f:o.f+"F",sw=c.measureText(s).width;c.fillStyle="rgba(255,255,255,.92)";c.beginPath();c.roundRect(l-4,y+22,sw+18,49,8);c.fill();c.fillStyle=br?"#222":o.c;c.fillText(s,l+5,y+48);l+=sw+28;aw-=sw+28}c.fillStyle=o.fg||br?.[2]||"#fff";let ft2="'IBM Plex Sans KR','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
