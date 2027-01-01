@@ -4483,13 +4483,27 @@ function hjAt(id,f){let p=$n(id);if(p&&!f&&Math.hypot(p[0]+58.975,p[1]-80)<.02)r
 function hjWalk(A){let g=(n,x,y,r)=>A.S.filter(s=>s.ko.includes(n)).map(s=>A.P.findIndex(p=>p[0]===s.id)).filter(k=>k>=0&&Math.hypot(A.P[k][1]-x,A.P[k][2]-y)<r);
 for(let k of g("여신상",-737,-3288,800).slice(0,1))hjGraft(A,k,hjLT,hjLX,hjLE,1,1);
 // 이케부쿠로 GiGO: 길이 건물 뒤 골목에서 끝나지 않고 정문(역 쪽 모서리)에서 끝나게 한다. 건물을 가로지르는 지름길은 고르지 않게 마지막 점의 직선 거리를 세 배로 친다
-for(let k of g("GiGO",-5881,7988,60))hjGraft(A,k,hjGW[0],hjGW[1],hjGE,3)}
+for(let k of g("GiGO",-5881,7988,60))hjGraft(A,k,hjGW[0],hjGW[1],hjGE,3);
+// 롯폰기 시티 뷰: 공식 입구인 뮤지엄 콘에서 끝낸다. 다른 길은 콘 옆을 지날 때 꺾는다
+for(let k of g("시티 뷰",-4596,278,150)){hjGraft(A,k,[],[],hjCone,1,0,hjBend);hjDoor(A,k,[1308,1405],"1C",[-4566,432,-4564,415,-4561,392,-4550,365,-4544,345,-4533,326,-4536,307,-4538,290,-4531,286])}
+// 팀랩 보더리스: 가미야초역 5번 출구에서 지하로(A동 → B동). 지하의 꺾이는 곳은 어림
+for(let k of g("보더리스",-3345,519,150))hjDoor(A,k,[1307],"5",[-3250,535,-3274,529,-3296,512]);
+// 치이카와 파크: 히가시이케부쿠로역 6·7번 출구에서 연락 통로와 선샤인시티 지하 1층으로(공식 지하 1층 안내도를 좌표에 맞춤)
+for(let k of g("치이카와",-5679,8024,150))hjDoor(A,k,[1077],"6·7",[-5561,7681,-5541,7676,-5528,7685,-5492,7687,-5462,7693,-5424,7748,-5355,7848,-5357,7850,-5386,7865,-5475,7921,-5490,7947,-5586,8007,-5610,7998,-5630,7989,-5642,7987,-5658,7999])}
+var hjCone=[-4531,286];
+/* 길 L을 hjCone 가까이 지나는 곳에서 꺾어 거기서 끝낸다 → [새 길, 늘거나 준 거리] */
+function hjBend(L){let c=0,b=null,E=hjCone,t=(x,y,i)=>{let g=Math.hypot(x-E[0],y-E[1]);if((g<45||i===L.length)&&(!b||c+g*1.5<b[0]))b=[c+g*1.5,i,[x,y],c+g]};
+for(let i=1;i<L.length;i++){let p=L[i-1],q=L[i],d=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.ceil(d/3)||1;for(let j=0;j<n;j++){t(p[0]+(q[0]-p[0])*j/n,p[1]+(q[1]-p[1])*j/n,i);c+=d/n}}
+t(...L[L.length-1],L.length);return[[...L.slice(0,b[1]),b[2].map(Math.round),E],b[3]-c]}
+/* 장소 k와 역(번호 N 가운데 먼저 있는 것) 사이의 길을 정해진 출구 ex와 출구에서 오는 길 R(좌표를 늘어놓은 것)로 바꾼다 */
+function hjDoor(A,k,N,ex,R){let P=A.P[k],i=-1;for(let n of N)if(i<0)i=(P[3]||[]).findIndex(a=>a[0]===n);if(i<0)return;let L=[],m=0,x=0,y=0;for(let j=0;j<R.length;j+=2)L.push([R[j],R[j+1]]);let e=L[L.length-1];if(Math.hypot(e[0]-P[1],e[1]-P[2])>1)L.push([P[1],P[2]]);
+L.forEach((p,j)=>{if(j)m+=Math.hypot(p[0]-L[j-1][0],p[1]-L[j-1][1])});P[3][i]=[P[3][i][0],Math.round(m),ex,L.reverse().flatMap(p=>{let r=[p[0]-x,p[1]-y];[x,y]=p;return r}),...P[3][i].slice(4)]}
 /* 장소 k로 가는 모든 길을 보행로 나무(hjLT: 지점, hjLX: 쓰지 않을 지점)의 뿌리 hjLE에서 끝나게 바꾼다 */
-function hjGraft(A,k,hjLT,hjLX,hjLE,pen,sta){try{let P=A.P[k];
+function hjGraft(A,k,hjLT,hjLX,hjLE,pen,sta,trn){try{let P=A.P[k];
 let X=[],D=[],U=[],V=[],x=0,y=0;{let n=0;for(let d of hjLX)V[n+=d]=1}for(let i=0;i<hjLT.length;i+=3){let n=i/3;x+=hjLT[i];y+=hjLT[i+1];X.push([x,y]);let u=n-hjLT[i+2];U.push(u);D.push(u===n?0:D[u]+Math.hypot(x-X[u][0],y-X[u][1]))}
 let dec=a=>{let o=[],x=0,y=0;for(let i=0;i<a.length;i+=2)o.push([x+=a[i],y+=a[i+1]]);return o},enc=a=>{let x=0,y=0;return a.flatMap(p=>{let r=[p[0]-x,p[1]-y];[x,y]=p;return r})},tail=n=>{let o=[X[n]];while(U[n]!==n)o.push(X[n=U[n]]);return o},
 // 길 L(끝이 원래 도착점)을 여신상에서 끝나게 바꾼다 → [새 길, 늘거나 준 거리]
-turn=L=>{let c=0,b=null;L.forEach((p,i)=>{if(i)c+=Math.hypot(p[0]-L[i-1][0],p[1]-L[i-1][1]);let m=i===L.length-1?60:1.5;X.forEach((q,n)=>{if(V[n])return;let g=Math.hypot(q[0]-p[0],q[1]-p[1]);let t=c+g+D[n],u=i===L.length-1?t+g*(pen-1):t;if(g<m&&(!b||u<b[3]))b=[t,i,n,u]})});return b&&[[...L.slice(0,b[1]+1),...tail(b[2])],b[0]-c]},
+turn=trn||(L=>{let c=0,b=null;L.forEach((p,i)=>{if(i)c+=Math.hypot(p[0]-L[i-1][0],p[1]-L[i-1][1]);let m=i===L.length-1?60:1.5;X.forEach((q,n)=>{if(V[n])return;let g=Math.hypot(q[0]-p[0],q[1]-p[1]);let t=c+g+D[n],u=i===L.length-1?t+g*(pen-1):t;if(g<m&&(!b||u<b[3]))b=[t,i,n,u]})});return b&&[[...L.slice(0,b[1]+1),...tail(b[2])],b[0]-c]}),
 O=[P[1],P[2]],far=(q,w)=>Math.max(1,Math.round(w+(Math.hypot(q[1]-hjLE[0],q[2]-hjLE[1])-Math.hypot(q[1]-O[0],q[2]-O[1]))*1.28)),
 acc=(P[3]||[]).map(a=>{let r=turn(a[3]?dec(a[3]).reverse():[O]);if(!r)throw Error("walk");return[a[0],Math.max(1,Math.round(a[1]+r[1])),a[2],a[3]?enc(r[0].reverse()):a[3],...a.slice(4)]}),W=[];
 for(let i in A.W)for(let j=0;j<A.W[i].length;j+=2){let t=A.W[i][j];if(+i!==k&&t!==k)continue;let o=+i===k?t:+i,K=i+","+t,p=A.WP[K],w=A.W[i][j+1];if(p){let L=dec(p),f=+i===k,r=turn(f?L.reverse():L);if(!r)throw Error("walk");W.push([i,j+1,Math.max(1,Math.round(w+r[1])),K,enc(f?r[0].reverse():r[0])])}else W.push([i,j+1,far(A.P[o],w)])}
