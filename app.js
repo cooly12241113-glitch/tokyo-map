@@ -4496,7 +4496,7 @@ function hjUnd(S){if(!hjOK||S[0]<71||S[0]>74.6||S[1]>-61.6||S[1]<-65.6)return!1;
 var rlD=null,rlOK=!1,rlP=null,rlM=null,rlL=[],rlOn=!0,rlXr=!1,rlF=null,rlC=new Map,rlU=null,rlFl=[],rlT0=null,rlTs=0,rlSp=1,rlNow=0,rlTm="",rlPat=[],rlAct=new Map,rlActT=-1e9,rlBy=new Map,rlPts=null,rlLast=0,rlSt={},rlWho=null,rlZoom=null,rlSign=new Map,
 rlHex=c=>{let v=new ue.Color(c);return[v.r,v.g,v.b]},
 rlBodyCol={G:"#f2c21b",M:"#cf2b33",KK:"#c5202c",JY:"#eef1ef",MO:"#eef2f5",U:"#eceff1",H:"#c9c6bd"};
-function rlGo(){rlP=Promise.all([fetch("rail.json?v=3").then(r=>r.ok?r.json():Promise.reject(Error(r.status)))]).catch(e=>(console.warn("rail",e),null));rlSt.p2=fetch("rail2.json?v=3").then(r=>r.ok?r.json():null).catch(()=>null)}
+function rlGo(){rlP=Promise.all([fetch("rail.json?v=3").then(r=>r.ok?r.json():Promise.reject(Error(r.status)))]).catch(e=>(console.warn("rail",e),null));rlSt.p2=fetch("rail2.json?v=4").then(r=>r.ok?r.json():null).catch(()=>null)}
 function rlGeo(){return{p:[],g:[],c:[],n:[]}}
 function rlBuf(b){let g=new ue.BufferGeometry;g.setAttribute("position",new ue.Float32BufferAttribute(b.p,3));g.setAttribute("aG",new ue.Float32BufferAttribute(b.g,1));g.setAttribute("color",new ue.Float32BufferAttribute(b.c,4));g.setAttribute("normal",new ue.Float32BufferAttribute(b.n,3));return g}
 // 네 점(각각 [x,h,z,땅])으로 면 하나
@@ -4522,6 +4522,7 @@ rlU={s,um,gm,qs,qc,a:0,ln:[],g:new ue.Group};s.add(rlU.g);
 for(let L of rlL)L.G=Float64Array.from(L.x,()=>0);rlSt.e=R.e;rlSide(await rlSt.p2);rlOK=!0}
 /* 지도 자료에는 승강장 지붕이 '건물'로 들어 있다. 바닥의 절반 넘게 지상역 승강장과 겹치는 상자만 걷어낸다 */
 function rlCut(s){if(!rlOK)return;let C=rlSt.cz;if(!C){C=rlSt.cz=new Map;for(let L of rlL)for(let a of L.st){let m=a[1]/10/L.ds,hl=(L.n*L.l/2+15)/L.ds,n=L.x.length-1;if((L.h[Math.max(0,Math.min(n,Math.round(m)))]??0)<.3)continue;for(let i=m-hl;i<=m+hl;i+=.25){let q=rlAt(L,i,0,[]),w=rlTw(L,i)+1.6+(a[4]===1||a[4]===2?0:a[4]===4?a[2]/10+2:3);for(let o=-w;o<=w;o+=1.5)C.set(Math.floor((q[0]+q[4]*o/100)*50)+","+Math.floor((q[2]+q[5]*o/100)*50),a[0])}}}
+if(!rlSt.cp){rlSt.cp=1;for(let P of rlS2?.pf||[])for(let i=1;i<P.p.length;i++)for(let t=0;t<1;t+=.25){let a=P.p[i-1],b=P.p[i],q=a.map((v,j)=>v+(b[j]-v)*t),w=q[8]+(P.side?1:0);for(let o=-w;o<=w;o+=1)C.set(Math.floor((q[0]+q[4]*o/100)*50)+","+Math.floor((q[2]+q[5]*o/100)*50),P.N)}}
 rlSt.ct||=[];s.updateWorldMatrix(!0,!0);s.traverse(m=>{if(!m.isMesh||!m.geometry.index)return;let g=m.geometry,p=g.attributes.position,ix=g.index.array,N=p.count,U=new Int32Array(N),e=m.matrixWorld.elements;for(let i=0;i<N;i++)U[i]=i;let f=i=>{for(;U[i]!==i;)i=U[i]=U[U[i]];return i};for(let i=0;i<ix.length;i+=3){let a=f(ix[i]);U[f(ix[i+1])]=a;U[f(ix[i+2])]=a}
 // 떨어진 조각이라도 꼭짓점 자리가 같으면 같은 건물
 let K=new Map;for(let i=0;i<N;i++){let k=Math.round(p.getX(i)*2e3)+","+Math.round(p.getZ(i)*2e3),j=K.get(k);j===void 0?K.set(k,i):U[f(i)]=f(j)}
@@ -4530,7 +4531,9 @@ let del=new Set;for(let[r,q]of R)if(q[1]/q[0]>.5){del.add(r);rlSt.ct.push([q[3],
 /* 작은 건물(bld 타일)이 지상 선로나 승강장을 막는지. 고가보다 낮은 건물은 밑에 있는 것이라 둔다. 건물 타일 쪽은 범위가 달라 globalThis로만 부른다 */
 function rlNx(){let B=rlSt.nb;if(!B){B=rlSt.nb=new Map;for(let L of rlL){let n=L.x.length,X=new Float32Array(n);for(let t of L.st){if(t[4]===2)continue;let m=t[1]/10/L.ds,l=(L.n*L.l/2+5)/L.ds,e=t[4]===1?0:t[4]===4?t[2]/10+1:3;for(let i=Math.ceil(m-l);i<=m+l;i++){let k=L.lp?(i%(n-1)+n-1)%(n-1):i;if(k>=0&&k<n)X[k]=e}}
 for(let i=0;i<n-1;i++){if(L.h[i]<-1)continue;let g=[L.x[i],L.y[i],L.x[i+1]-L.x[i],L.y[i+1]-L.y[i],L.w[i]+1.7+X[i],L.h[i],X[i],L.c==="MO"?1:0],u=Math.floor(L.x[i]/50),v=Math.floor(L.y[i]/50);for(let p=-1;p<2;p++)for(let q=-1;q<2;q++){let k=(u+p)*1e4+v+q,A=B.get(k);A?A.push(g):B.set(k,[g])}}}}return B}
-function rlNb(x,y,w,d,a,h){if(!rlOK)return!1;let B=rlNx(),A=B.get(Math.floor(x*2)*1e4+Math.floor(y*2));if(!A)return!1;let H=h*100+1.5,c=Math.cos(a)*100,s=Math.sin(a)*100,k=0;x*=100;y*=100;
+// 승강장과 1/3 넘게 겹치는 작은 건물(지도 자료의 승강장 지붕이나 역사)
+function rlPz(x,y,w,d,a,h){let Z=rlSt.pz;if(!Z){Z=rlSt.pz=new Set;for(let P of rlS2?.pf||[])for(let i=1;i<P.p.length;i++)for(let t=0;t<1;t+=.25){let A=P.p[i-1],B=P.p[i],q=A.map((v,j)=>v+(B[j]-v)*t),w=q[8]+.5;for(let o=-w;o<=w;o+=1)Z.add(Math.floor((q[0]+q[4]*o/100)*50)+","+Math.floor((-q[2]-q[5]*o/100)*50))}}let c=Math.cos(a),s=Math.sin(a),k=0;for(let i=-2;i<3;i++)for(let j=-2;j<3;j++){let X=x+i*.2*w*c+j*.2*d*s,Y=y+i*.2*w*s-j*.2*d*c;Z.has(Math.floor(X*50)+","+Math.floor(Y*50))&&k++}return k>=8}
+function rlNb(x,y,w,d,a,h){if(!rlOK)return!1;if(rlPz(x,y,w,d,a,h))return!0;let B=rlNx(),A=B.get(Math.floor(x*2)*1e4+Math.floor(y*2));if(!A)return!1;let H=h*100+1.5,c=Math.cos(a)*100,s=Math.sin(a)*100,k=0;x*=100;y*=100;
 for(let i=-2;i<3;i++)for(let j=-2;j<3;j++){let X=x+i*.2*w*c+j*.2*d*s,Y=y+i*.2*w*s-j*.2*d*c;for(let g of A){if(g[5]>H)continue;let t=Math.max(0,Math.min(1,((X-g[0])*g[2]+(Y-g[1])*g[3])/(g[2]*g[2]+g[3]*g[3]||1)));if(Math.hypot(X-g[0]-g[2]*t,Y-g[1]-g[3]*t)<g[4]){k++;break}}}
 return k>=4&&(rlSt.nc=(rlSt.nc||0)+1,!0)}
 /* 지도 바닥에 그려진 옛 선로(road의 "l" 줄) 가운데 새 선로와 나란히 겹치는 구간을 뺀다. 새 선로가 없는 노선의 것과, 새 고가 밑을 가로질러 지나가는 것은 남긴다. s: 타일 이름, t: 타일 글 */
@@ -4551,11 +4554,40 @@ return R.map(c=>{let o=["l",r[1],r[2]?r[2]+"_"+Math.round(ox/10+c[0][0]/100)+"_"
 var rlS2=null,rlSC=new Map;
 function rlSide(R){if(!R)return;let M=new Map,hi=new Map,C=[];R.L.forEach((A,kind)=>{for(let a of A){let n=a.length/5,P=[],s=[0,0,0,0,0],D=0;for(let i=0;i<n;i++){for(let k=0;k<5;k++)s[k]+=a[i*5+k];let q=[s[0]/1e3,s[2]/1e3,-s[1]/1e3,null,0,0,s[3]/5,s[4]/5,0],o=P.at(-1);if(o&&Math.min(o[1],q[1])<.03){let m=Math.ceil(Math.hypot(q[0]-o[0],q[2]-o[2])*5);for(let k=1;k<m;k++)P.push(o.map((v,j)=>j===3?null:j>5&&j<8&&v*q[j]<0?v:v+(q[j]-v)*k/m))}P.push(q)}n=P.length;C.push(P);
 for(let i=0;i<n;i++){let a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],p=P[i],d=(u,v)=>{let x=v[0]-u[0],z=v[2]-u[2],l=Math.hypot(x,z)||1;return[x/l,z/l]},A=i?d(a,p):d(p,b),B=i<n-1?d(p,b):A,x=A[0]+B[0],z=A[1]+B[1],l=Math.hypot(x,z)||1;p[4]=z/l;p[5]=-x/l;if(i)D+=Math.hypot(p[0]-a[0],p[2]-a[2])*100;p[8]=D} // 4,5: 왼쪽, 6,7: 왼쪽과 오른쪽 가장자리(음수면 트인 쪽), 8: 처음부터의 거리
-for(let i=0,c=null,K;i<n-1;i++){let p=P[i],q=P[i+1],u=(p[0]+q[0])/2,v=(p[2]+q[2])/2,k=Math.floor(u/2.5)+","+Math.floor(v/2.5);if(k!==K){let o=M.get(k);o||M.set(k,o={x:(Math.floor(u/2.5)+.5)*2.5,z:(Math.floor(v/2.5)+.5)*2.5,r:[],hi:0});o.r.push(c={k:kind,p:[p]});K=k}c.p.push(q);if(Math.max(p[1],q[1])>.012){M.get(k).hi=1;if(Math.min(p[1],q[1])>.012){let X=p[0]*100,Y=-p[2]*100,g=[X,Y,q[0]*100-X,-q[2]*100-Y];for(let h of new Set([0,.5,1].map(t=>Math.floor((X+g[2]*t)/50)*1e4+Math.floor((Y+g[3]*t)/50))))hi.has(h)?hi.get(h).push(g):hi.set(h,[g])}}}}});rlS2={M,hi,C}}
+for(let i=0,c=null,K;i<n-1;i++){let p=P[i],q=P[i+1],u=(p[0]+q[0])/2,v=(p[2]+q[2])/2,k=Math.floor(u/2.5)+","+Math.floor(v/2.5);if(k!==K){let o=M.get(k);o||M.set(k,o={x:(Math.floor(u/2.5)+.5)*2.5,z:(Math.floor(v/2.5)+.5)*2.5,r:[],hi:0});o.r.push(c={k:kind,p:[p]});K=k}c.p.push(q);if(Math.max(p[1],q[1])>.012){M.get(k).hi=1;if(Math.min(p[1],q[1])>.012){let X=p[0]*100,Y=-p[2]*100,g=[X,Y,q[0]*100-X,-q[2]*100-Y];for(let h of new Set([0,.5,1].map(t=>Math.floor((X+g[2]*t)/50)*1e4+Math.floor((Y+g[3]*t)/50))))hi.has(h)?hi.get(h).push(g):hi.set(h,[g])}}}}});rlS2={M,hi,C,K:R.K||{},pf:rlPfIn(R.P||[],M)}}
 // 바닥 그림에서 고가로 올라간 옆 선로를 뺀다(땅 위의 것은 멀리서 볼 때 쓰므로 남긴다)
 function rlGs(t,ox,oy){let H=rlS2.hi,on=(X,Y)=>{let u=Math.floor(X/50),v=Math.floor(Y/50);for(let p=-1;p<2;p++)for(let q=-1;q<2;q++)for(let g of H.get((u+p)*1e4+v+q)||[]){let w=Math.max(0,Math.min(1,((X-g[0])*g[2]+(Y-g[1])*g[3])/(g[2]*g[2]+g[3]*g[3]||1)));if(Math.hypot(X-g[0]-g[2]*w,Y-g[1]-g[3]*w)<1)return!0}return!1};
 return t.replace(/\["l",0,[^\]]*\]/g,m=>{let r=JSON.parse(m),R=[],c=null,x=r[3],y=r[4],any=0;for(let i=5;i<r.length;i+=2){let L=Math.hypot(r[i],r[i+1]),n=Math.max(1,Math.ceil(L/300));for(let k=0;k<n;k++){let a=[Math.round(x+r[i]*k/n),Math.round(y+r[i+1]*k/n)],b=[Math.round(x+r[i]*(k+1)/n),Math.round(y+r[i+1]*(k+1)/n)];if(on(ox+(a[0]+b[0])/20,oy+(a[1]+b[1])/20)){any=1;c=null}else{if(!c)R.push(c=[a]);c.push(b)}}x+=r[i];y+=r[i+1]}if(!any)return m;
 return R.map(c=>{let o=["l",0,r[2]?r[2]+"_"+Math.round(ox/10+c[0][0]/100)+"_"+Math.round(oy/10+c[0][1]/100):0],x=0,y=0;for(let p of c){o.push(p[0]-x,p[1]-y);x=p[0];y=p[1]}return JSON.stringify(o)}).join()||'["j",-99999,-99999,0]'})}
+// 옆 노선의 승강장(rail2.json의 P). 점: 0~5 rlPt_와 같음, 8 폭의 절반, 9 더 내려갈 깊이, 10 지나온 거리. side: 0 두 선로 사이, 1 왼쪽에 붙음, -1 오른쪽에 붙음. t: 0 전철, 1 라이너, 2 노면전차
+function rlPfIn(A,M){return A.map(([N,li,side,t,a],id)=>{let s=[0,0,0,0],p=[];for(let i=0;i<a.length;i+=4){for(let k=0;k<4;k++)s[k]+=a[i+k];let dx=(s[0]-s[2])/1e3,dy=(s[1]-s[3])/1e3,l=Math.hypot(dx,dy)||1;p.push([(s[0]+s[2])/2e3,0,-(s[1]+s[3])/2e3,null,dx/l,-dy/l,0,0,l*50,0,0])}for(let i=1;i<p.length;i++)p[i][10]=p[i-1][10]+Math.hypot(p[i][0]-p[i-1][0],p[i][2]-p[i-1][2])*100;
+let c=p[p.length>>1],u=Math.floor(c[0]/2.5),v=Math.floor(c[2]/2.5),k=u+","+v,o=M.get(k);o||M.set(k,o={x:(u+.5)*2.5,z:(v+.5)*2.5,r:[],hi:0});o.hi=1;let P={N,li,side,t,p,id};(o.pf||=[]).push(P);return P})}
+// 승강장 높이는 바로 옆 선로(땅에 맞춘 뒤)의 것을 그대로 쓴다
+function rlPfLand(){let g=new Map,B=(rlS2?.pf||[]).flatMap(P=>P.p);if(!B.length)return;for(let q of B){q[6]=.1;for(let u=-1;u<2;u++)for(let v=-1;v<2;v++){let k=(Math.floor(q[0]*5)+u)+","+(Math.floor(q[2]*5)+v);g.has(k)?g.get(k).push(q):g.set(k,[q])}}
+let on1=(a,b,G0,G1,h0,h1,f0,f1,w)=>{let dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz;if(!l)return;let n=Math.ceil(Math.sqrt(l)*5),S=new Set;for(let i=0;i<=n;i++)for(let q of g.get(Math.floor((a[0]+dx*i/n)*5)+","+Math.floor((a[1]+dz*i/n)*5))||[])S.add(q);for(let q of S){let t=Math.min(1,Math.max(0,((q[0]-a[0])*dx+(q[2]-a[1])*dz)/l));if(Math.abs(q[4]*dx+q[5]*dz)>.45*Math.sqrt(l))continue;let d=Math.abs(Math.hypot(a[0]+dx*t-q[0],a[1]+dz*t-q[2])-w/100)-q[8]/100;if(d<q[6]){q[6]=d;q[1]=h0+(h1-h0)*t;q[3]=G0+(G1-G0)*t;q[9]=Math.max(f0||0,f1||0)}}};
+for(let P of rlS2.C)for(let i=1;i<P.length;i++){let a=P[i-1],b=P[i];on1([a[0],a[2]],[b[0],b[2]],a[3],b[3],a[1],b[1],a[9],b[9],0)}
+for(let L of rlL)for(let i=1;i<L.x.length;i++)if(L.h[i]>-.5)on1([L.x[i-1]/100,-L.y[i-1]/100],[L.x[i]/100,-L.y[i]/100],L.G[i-1],L.G[i],L.h[i-1]/100,L.h[i]/100,L.F[i-1],L.F[i],L.w[i]);
+for(let P of rlS2.pf){let p=P.p;P.ok=p.every(q=>q[6]<.07);if(!P.ok){let b=p.filter(q=>q[6]<.07);if(!b.length)continue;for(let i=0;i<p.length;i++)if(p[i][6]>=.07){let q=b.reduce((m,v)=>Math.abs(v[10]-p[i][10])<Math.abs(m[10]-p[i][10])?v:m);p[i][1]=q[1];p[i][3]=q[3];p[i][9]=q[9]}P.ok=!0}}}
+function rlPfGeo(b,P,near){if(!P.ok)return;let K=rlK,p=P.p,n=p.length,t=P.t,s=P.side,F=t===2?.32:t===1?1.02:1.1,H=q=>q[1]*100,W=(r,f,c,a)=>rlSweep(b,r,f,c,a),col=new ue.Color(rlS2.K[P.li]?.[1]||"#5d7f95"),cc=[col.r,col.g,col.b];
+W(p,q=>{let w=q[8],y=H(q)<3?-H(q)-.5-q[9]:-.9,y2=H(q)<3?y:-1.35;return[[w,y],[w,F],[-w,F],[-w,y],[-w*.6,y2],[w*.6,y2],[w,y]]},K.plat);
+for(let q of[p[0],p[n-1]]){let w=q[8],y=H(q)<3?-H(q)-.5-q[9]:-.9;rlQ(b,rlPt_(q,w,y),rlPt_(q,-w,y),rlPt_(q,-w,F),rlPt_(q,w,F),K.con2);if(near&&t<2)rlBx(b,q,-w+.3,w-.3,F,F+1.15,.06,K.wht)}
+for(let z of s?[-s]:[1,-1]){W(p,q=>[[z*q[8],F+.006],[z*(q[8]-.12),F+.006]],K.wht);W(p,q=>[[z*(q[8]-(t===2?.3:.75)),F+.008],[z*(q[8]-(t===2?.5:1.08)),F+.008]],K.yel)}
+if(s)W(p,q=>[[s*q[8],F],[s*q[8],F+1.15],[s*(q[8]-.06),F+1.15],[s*(q[8]-.06),F]],K.wht);
+let ev=(d,f,o=d/2,A=0,B=p[n-1][10])=>{let i=1;for(let x=Math.max(o,A);x<=B;x+=d){while(i<n-1&&p[i][10]<x)i++;let u=p[i-1],v=p[i],k=(x-u[10])/((v[10]-u[10])||1);f(u.map((e,j)=>e+(v[j]-e)*k),x)}};
+ev(18,q=>{let h=H(q);if(h<3)return;for(let c of q[8]>3?[-1.9,1.9]:[0])rlBx(b,q,c-.45,c+.45,-h-.6-q[9],-1.3,.9,K.con)});
+// 지붕: 노면전차는 가운데 작은 것만
+let D=p[n-1][10],c=t===2?[D*.3,D*.7]:t===1||D<70?[0,D]:[D*.12,D*.88],m=p.filter(q=>q[10]>=c[0]-.1&&q[10]<=c[1]+.1),rh=t===2?2.5:3.25;if(m.length>1){if(!s)W(m,q=>[[-q[8]-.1,F+rh+.3],[0,F+rh],[q[8]+.1,F+rh+.3],[q[8]+.1,F+rh+.43],[0,F+rh+.16],[-q[8]-.1,F+rh+.43],[-q[8]-.1,F+rh+.3]],K.roof);else W(m,q=>{let w=q[8];return[[-s*(w+.05),F+rh+.25],[s*w,F+rh],[s*w,F+rh+.13],[-s*(w+.05),F+rh+.4],[-s*(w+.05),F+rh+.25]]},K.roof);
+ev(near?9:18,q=>{for(let o of s?[s*(q[8]-.45)]:q[8]>3.2?[-1.5,1.5]:[0])rlBx(b,q,o-.11,o+.11,F,F+rh+.1,.22,K.col)},c[0]+2,c[0],c[1]);
+if(near){ev(6,q=>{for(let o of s||q[8]<2.2?[0]:[-1.7,1.7])rlBx(b,q,o-.05,o+.05,F+rh-.12,F+rh-.07,1.3,K.lit,0)},c[0]+4,c[0],c[1]);if(t<2)ev(42,q=>{let o=s?s*(q[8]-.5):0;rlBx(b,q,o-.25,o+.25,F+.38,F+.45,1.9,[.1,.35,.2])},c[0]+9,c[0],c[1])}}
+// 노선 색 띠를 두른 이름판 기둥, 섬식이 넓으면 내려가는 계단
+if(t<2&&!s&&near)ev(70,q=>{if(q[8]<2.3)return;for(let o of[-1.05,1.05])rlBx(b,q,o-.05,o+.05,F,F+1.05,5,K.wht);rlBx(b,q,-1,1,F+.012,F+.02,4.9,[.05,.055,.06])},c[0]+25,c[0],c[1]);
+if(near)ev(t===2?60:45,q=>{let o=s?s*(q[8]-.12):0;rlBx(b,q,o-.045,o+.045,F+1.25,F+1.95,2.6,K.wht);rlBx(b,q,o-.055,o+.055,F+1.42,F+1.52,2.6,cc);for(let z of[-1.2,1.2]){let r=q.slice();r[0]+=q[5]*z/100;r[2]-=q[4]*z/100;rlBx(b,r,o-.04,o+.04,F,F+1.25,.08,K.mast)}},t===2?D*.5:20)}
+// 이름판 글자
+function rlPfSign(c,d){let want=new Map;if(d<7&&rlS2?.pf&&gt)for(let P of rlS2.pf){if(!P.ok)continue;for(let q of P.p)if(Math.hypot(q[0]-c.x,q[2]-c.z)<2.2){want.set(P.id,P);break}}
+let Sg=rlSt.pg||=new Map;for(let[k,g]of Sg)if(!want.has(k)){on.remove(g);g.children[0]?.material.map.dispose();g.children[0]?.material.dispose();g.children[0]?.geometry.dispose();Sg.delete(k)}
+for(let[k,P]of want)if(!Sg.has(k)){let N=gt.R.N[P.N],cv=document.createElement("canvas");cv.width=512;cv.height=138;let x=cv.getContext("2d");x.fillStyle="#fbfbf8";x.fillRect(0,0,512,138);x.fillStyle=rlS2.K[P.li]?.[1]||"#5d7f95";x.fillRect(0,88,512,18);x.fillStyle="#16202a";x.textAlign="center";let s=54,nm=N.ko.replace(/\(.*/,"");do x.font=`700 ${s}px "Apple SD Gothic Neo","Noto Sans KR",sans-serif`;while(x.measureText(nm).width>480&&--s>14);x.fillText(nm,256,66);x.font='700 20px "Apple SD Gothic Neo","Noto Sans KR",sans-serif';x.fillStyle="#51606d";x.fillText(N.ja+"  ·  "+(rlS2.K[P.li]?.[0]||""),256,130);
+let t=new ue.CanvasTexture(cv);t.colorSpace=ue.SRGBColorSpace;t.anisotropy=8;let m=new ue.MeshBasicMaterial({map:t});m.toneMapped=!1;let ge=new ue.PlaneGeometry(.026,.007),g=new ue.Group,p=P.p,D=p.at(-1)[10],F=P.t===2?.32:P.t===1?1.02:1.1;for(let X=P.t===2?D*.5:20;X<=D;X+=P.t===2?60:45){let i=1;while(i<p.length-1&&p[i][10]<X)i++;let u=p[i-1],v=p[i],k=(X-u[10])/((v[10]-u[10])||1),q=u.map((e,j)=>e+(v[j]-e)*k);for(let f of P.side?[-P.side]:[1,-1]){let o=(P.side?P.side*(q[8]-.12):0)+f*.06,M=new ue.Mesh(ge,m);M.userData=[q[0]+q[4]*o/100,q[1]+(F+1.6)/100,q[2]+q[5]*o/100,q[3]];M.rotation.y=Math.atan2(q[4]*f,q[5]*f);g.add(M)}}on.add(g);Sg.set(k,g);za=!0}
+for(let g of Sg.values())for(let M of g.children){let u=M.userData;M.position.set(u[0],u[1]*Be.uB.value+u[3]*Be.uT.value,u[2])}}
 function rlSideGeo(o,near){let b=rlGeo(),wr=[],K=rlK,mid=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t);
 for(let{k,p:P}of o.r){for(let p of P)p[3]??=rlGd(p[0]*100,-p[2]*100,p[4],-p[5],2.2,p[1]*100);let S=(f,c,a)=>rlSweep(b,P,f,c,a),H=q=>q[1]*100,e=(q,s)=>s>0?q[6]:-q[7],A=Math.abs;
 // 높이에 따라 나눈 묶음: 0 땅, 1 둑, 2 고가
@@ -4571,7 +4603,7 @@ for(let i=1;i<P.length;i++){let p=P[i-1],q=P[i],l=q[8]-p[8];if(l<.1)continue;let
 if(near&&!k)each(.72,r=>{let t=[r[5]*.0012,-r[4]*.0012],V=(o,z)=>{let v=rlPt_(r,o,-.16);v[0]+=t[0]*z;v[2]+=t[1]*z;return v};rlQ(b,V(-1,-1),V(1,-1),V(1,1),V(-1,1),K.slp)});
 each(k===1?24:18,r=>{let h=H(r);if(h<3)return;rlBx(b,r,-.5,.5,-h-.6-(r[9]||0),-1.25,1,K.con)});
 if(near&&!k){each(48,r=>{let s=r[6]<0?1:r[7]<0?-1:0;if(!s||H(r)>20)return;let w=s*(H(r)>1.2?A(s>0?r[6]:r[7])-.3:2.6);rlBx(b,r,w-.1,w+.1,-.5,6.9,.2,K.mast);rlBx(b,r,Math.min(w,-s*.3),Math.max(w,-s*.3),6.1,6.2,.1,K.mast)});for(let y of[5.1,5.95])wr.push(rlPt_(p,0,y),rlPt_(q,0,y))}}}
-return{b,w:wr}}
+for(let P of o.pf||[])rlPfGeo(b,P,near);return{b,w:wr}}
 // 보는 곳 둘레의 칸만 만든다. 시간이 넘치면 다음 화면에서 잇는다
 function rlSideUp(c,d,T){if(!rlS2)return!1;let v=rlOn&&d<(Pt?34:60),rn=Pt?2.5:4,rf=Math.min(Pt?20:36,Math.max(8,d*1.5)),job=[];if(!v){for(let o of rlSC.values())o.m.visible=!1;return!1}
 for(let[k,o]of rlS2.M){let e=Math.hypot(o.x-c.x,o.z-c.z),h=rlSC.get(k);if(e>rf+1.8){if(h){if(e>rf+8||rlSC.size>(Pt?150:420)){rlDel(h);rlSC.delete(k)}else h.m.visible=!1}continue}let nr=d<7&&e<rn?1:0;if(h)h.m.visible=!0;if(!h||h.nr!==nr&&!(h.nr&&e<rn+1.5&&d<9))job.push([e,k,o,nr])}
@@ -4599,7 +4631,7 @@ let ease=()=>{for(let it=0,ch=1;ch&&it<12;it++){ch=0;run.forEach((r,j)=>{let d=d
 (rlS2?.C||[]).forEach((P,j)=>P.forEach((p,i)=>{if(p[1]>.02)return;let k=Math.floor(p[0]*5)+","+Math.floor(p[2]*5),v=[p,run[rlL.length+j][i]];low.has(k)?low.get(k).push(v):low.set(k,[v])}));
 let up=0;rlL.forEach((L,j)=>{for(let i=1;i<L.x.length-1;i++){let h=L.h[i];if(h<3||h>9)continue;let x=L.x[i]/100,z=-L.y[i]/100,X=Math.floor(x*5),Z=Math.floor(z*5),dx=L.x[i+1]-L.x[i-1],dy=L.y[i+1]-L.y[i-1],l=Math.hypot(dx,dy)||1,k=run[j][i],y=(g[k]+E[k])*1.5+h,t=0;for(let u=-1;u<2;u++)for(let v=-1;v<2;v++)for(let[p,q]of low.get((X+u)+","+(Z+v))||[]){if(Math.hypot(p[0]-x,p[2]-z)>.13||Math.abs(p[4]*-dy/l+p[5]*-dx/l)>.985)continue;let d=y-(g[q]+E[q])*1.5-p[1]*100;if(d>2.5&&d<4.7)t=Math.max(t,4.7-d)}if(t){E[k]+=Math.min(1,t/1.5);up=1}}});if(up)ease();
 let F=k=>lo[k]===null?0:Math.max(0,(g[k]+E[k]-lo[k])*1.5);
-rlL.forEach((L,j)=>{L.F=new Float64Array(L.x.length);run[j].forEach((k,i)=>{L.G[i]=(g[k]+E[k])/100;L.F[i]=L.h[i]>-.5?F(k):0})});(rlS2?.C||[]).forEach((P,j)=>run[rlL.length+j].forEach((k,i)=>{P[i][3]=(g[k]+E[k])/100;P[i][9]=F(k)}))}
+rlL.forEach((L,j)=>{L.F=new Float64Array(L.x.length);run[j].forEach((k,i)=>{L.G[i]=(g[k]+E[k])/100;L.F[i]=L.h[i]>-.5?F(k):0})});(rlS2?.C||[]).forEach((P,j)=>run[rlL.length+j].forEach((k,i)=>{P[i][3]=(g[k]+E[k])/100;P[i][9]=F(k)}));rlPfLand()}
 async function rlInit(){if(!rlOK||rlSt.i||!Mr||!gt)return;rlSt.i=1;
 let t0=performance.now();rlLand();rlSt.land=performance.now()-t0;
 // 땅속 노선 선(멀리서 볼 때). 세로 위치가 실제 깊이 차례를 따른다
@@ -4769,7 +4801,7 @@ let nr=d<9&&e<rn?1:0,key=L.id+"_"+k+"_"+u,o=rlC.get(key);want.add(key);if(!o||o.
 job.sort((a,b)=>a[0]-b[0]);let did=0;for(let[e,L,k,u,nr,key]of job){if(did&&performance.now()-T>9)break;did++;let g=rlChunk(L,k,nr,u),o=rlC.get(key);o&&rlDel(o);let G=new ue.Group;
 if(g?.b){let m=new ue.Mesh(rlBuf(g.b),u?rlU.um:rlM);m.frustumCulled=!1;if(!u){m.customDepthMaterial=rlD;m.castShadow=m.receiveShadow=!0}G.add(m)}if(g?.s){let m=new ue.Mesh(rlBuf(g.s),rlU.gm);m.frustumCulled=!1;m.renderOrder=3;G.add(m)}if(g?.w){G.add(rlWire(g.w))}
 (u?rlU.g:on).add(G);rlC.set(key,{m:G,nr,u});if(!u)za=!0}
-for(let[k,o]of rlC){o.m.visible=want.has(k);if(!want.has(k)&&rlC.size>(Pt?160:420)){rlDel(o);rlC.delete(k)}}let more=rlSideUp(c,d,T);return more||did<job.length}
+for(let[k,o]of rlC){o.m.visible=want.has(k);if(!want.has(k)&&rlC.size>(Pt?160:420)){rlDel(o);rlC.delete(k)}}let more=rlSideUp(c,d,T);rlPfSign(c,d);return more||did<job.length}
 function rlDel(o){o.m.parent?.remove(o.m);o.m.traverse(m=>m.geometry?.dispose())}
 /* ---------- 매 화면 ---------- */
 function rlClock(s){let v=J("#tm").value;if(v!==rlTm||rlT0===null){rlTm=v;rlT0=+v*60;rlTs=s;rlActT=-1e9}rlNow=rlT0+(s-rlTs)/1e3*rlSp;return rlNow}
