@@ -451,6 +451,14 @@ body:has(#list.cbv:not(.min)) :is(#card #body,#card #acts,#nav){display:none}
   <button class="bt pri">지도 열기</button>
   <p id="pwm" role="status">한 번 열면 이 기기에서는 다시 묻지 않습니다.</p>
 </div></form>
-<script src="app.js?v=20270102clear"></script>
+<script>
+/* 휴대폰과 태블릿은 2027년 1월 1일 수정 전 버전에 길찾기 수정만 넣은 것(app-phone.js), 컴퓨터는 새 버전(app.js). 주소에 ?ver=phone 이나 ?ver=mac 을 붙이면 골라서 볼 수 있다 */
+(function(){
+  var v=(location.search.match(/[?&]ver=(phone|mac)/)||[])[1];
+  var phone=v?v==="phone":Math.min(screen.width,screen.height)<700||matchMedia("(pointer:coarse)").matches;
+  if(phone)for(var k of ["here","snd","eye","wet","real"])document.getElementById("t-"+k).hidden=true;  // 그 버전에 없는 단추
+  var s=document.createElement("script");s.src=phone?"app-phone.js?v=20270102p3":"app.js?v=20270102clear";document.body.appendChild(s);
+})();
+</script>
 </body>
 </html>
