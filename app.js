@@ -4403,7 +4403,9 @@ o.m.updateWorldMatrix(!0,!1);nwV.setFromMatrixPosition(o.m.matrixWorld);let s=o.
 l=nwC[o.k].near&&!Pt&&!Ft.lite&&d<(o.lv==="near"?3.4:3)?"near":d<(o.lv==="far"?18:20)?"mid":"far";if(l==="near"&&!o.g.near){nwGet(o,"near");l="mid"}
 if(l!==o.lv){o.lv||o.c.geometry.setIndex(o.cut);o.lv=l;o.m.geometry=o.g[l];o.m.visible=!0;za=!0}}}
 /* 하라주쿠: 메이지 신궁, 하라카도, 다케시타도리. 새 모델을 다 받았을 때만 옛 건물을 뺀다 */
-var hjC={meiji:{o:[-72.7,20.3],r:1.2,n:4.2,f:60},harakado:{o:[-68.1,12.02],r:.4,n:4,f:60},takeshita:{o:[-68,14.9],r:1.9,n:3.2,f:22},kabuki:{o:[-71.78,42.58],r:.3,n:6,f:1e9},liberty:{o:[-7.37,-32.885],r:.06,n:2.6,f:26},senkyaku:{o:[3,-13.05],r:.9,n:3.8,f:1e9},gigo:{o:[-58.81,79.87],r:.25,n:4,f:1e9},lumiere:{o:[72.75,63.62],r:2,n:3,f:24},lumiglass:{o:[72.75,63.62],r:2,n:3,f:24,t:1}},hjL=[],hjOK=!1,hjP=null,hjM=null,hjT=null,hjA={value:.3},hjD=null,hjV=null,hjB=null,
+var hjC={meiji:{o:[-72.7,20.3],r:1.2,n:4.2,f:60},harakado:{o:[-68.1,12.02],r:.4,n:4,f:60},takeshita:{o:[-68,14.9],r:1.9,n:3.2,f:22},kabuki:{o:[-71.78,42.58],r:.3,n:6,f:1e9},liberty:{o:[-7.37,-32.885],r:.06,n:2.6,f:26},senkyaku:{o:[3,-13.05],r:.9,n:3.8,f:1e9},gigo:{o:[-58.81,79.87],r:.25,n:4,f:1e9},lumiere:{o:[72.75,63.62],r:2,n:3,f:24},lumiglass:{o:[72.75,63.62],r:2,n:3,f:24,t:1},
+// 시부야 109: 건물은 rm109가 그리고 여기서는 간판만 얹는다
+shibuya:{o:[-73.32,2.25],r:.35,n:4,f:60}},hjL=[],hjOK=!1,hjP=null,hjM=null,hjT=null,hjA={value:.3},hjD=null,hjV=null,hjB=null,
 hjZ=[[[-73.37,19.3],[-71.99,19.3],[-71.99,21.48],[-73.37,21.48]],[[-67.6877,12.1266],[-68.224,12.4257],[-68.5051,11.9219],[-67.9688,11.6228]],
 // 센캬쿠반라이: 온천동, 먹거리동과 앞 보도
 [[2.2222,-12.884],[2.491,-13.217],[3.081,-12.744],[2.771,-12.361]],[[3.932,-13.644],[3.163,-12.72],[2.742,-13.01],[3.549,-13.96]],
