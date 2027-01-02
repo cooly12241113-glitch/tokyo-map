@@ -457,7 +457,7 @@ body:has(#list.cbv:not(.min)) :is(#card #body,#card #acts,#nav){display:none}
   var v=(location.search.match(/[?&]ver=(phone|mac)/)||[])[1];
   var phone=v?v==="phone":Math.min(screen.width,screen.height)<700||matchMedia("(pointer:coarse)").matches;
   if(phone)for(var k of ["here","snd","eye","wet","real"])document.getElementById("t-"+k).hidden=true;  // 그 버전에 없는 단추
-  var s=document.createElement("script");s.src=phone?"app-phone.js?v=20270102p3":"app.js?v=20270102mac";document.body.appendChild(s);
+  var s=document.createElement("script");s.src=phone?"app-phone.js?v=20270102p3":"app.js?v=20270102gate";document.body.appendChild(s);
 })();
 </script>
 </body>
